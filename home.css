@@ -1,6 +1,6 @@
 @font-face {
   font-family: Ma;
-  src: url("ma.woff2") format("woff2");
+  src: url("names.woff2") format("woff2");
   font-display: swap;
 }
 :root {
@@ -15,13 +15,13 @@
 }
 * {box-sizing:border-box; letter-spacing:0}
 body {background:var(--ink); color:var(--paper); font-family:var(--sans); margin:0}
-button {appearance:none; font:inherit; padding:0; color:inherit; background:none; border:0; cursor:pointer}
+button {appearance:none; font:inherit; padding:0; color:inherit; background:none; border:0; cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible {outline:2px solid var(--red); outline-offset:3px}
 button:disabled {cursor:default}
 [hidden] {display:none!important}
 ::selection {color:white; background:#973c2d}
 #home {position:relative;isolation:isolate;overflow:hidden;
-  height:max(100svh,640px);--w:min(14vw,19svh,270px)}
+  height:max(100dvh,570px);--w:min(14vw,19svh,270px)}
 .sky {position:absolute;inset:0;z-index:-1;--sill:48.5%;--anchor:clamp(72.7%,calc(50% + 58svh),93%);background:#101e1b}
 .sky img {position:absolute;display:block;width:auto;max-width:none}
 .sky .panes {height:var(--sill);left:var(--anchor);transform:translateX(-72.7%)}
@@ -96,8 +96,7 @@ button:disabled {cursor:default}
 }
 .obverse {transform:rotateY(180deg)}
 .obverse img {width:72%}
-#preview .obverse img {width:66%;transform:translateX(-5%)}
-#preview .obverse.right img {transform:translateX(11%)}
+#preview .obverse img {width:66%}
 #preview .obverse b {position:absolute;left:7%;top:6%;writing-mode:vertical-rl;color:#842e23}
 #preview .obverse.right b {left:auto;right:7%;color:#1d413b}
 .obverse b,.bio h3 {font:normal 35px/1.3 var(--brush);margin:0}
@@ -124,7 +123,7 @@ button:disabled {cursor:default}
   color:#f2dda0;text-shadow:0 1px 6px #0a1210;font:normal 21px/1.5 var(--serif);pointer-events:none}
 .cast h2:before,.cast h2:after {content:"";display:inline-block;width:32px;height:1px;
   margin:0 16px;vertical-align:middle;background:#bba465a8}
-#fan button,.rd-deal button.playing {
+#fan button,#reader .rd-deal button.playing {
   position:absolute;display:flex;align-items:center;justify-content:center;
   width:var(--w);height:calc(var(--w)*1.4);background:var(--stock);
   border:1px solid #c4aa79;border-radius:6px;box-shadow:1px 2px 0 #786144,2px 3px 5px #100d05ab,7px 8px 13px #110e0866;
@@ -154,8 +153,6 @@ button:disabled {cursor:default}
 }
 #fan .playing.right b {left:auto;right:7%;color:#1d413b}
 #fan .playing img {width:66%;height:auto}
-#fan .playing.right img {transform:translateX(11%)}
-#fan .playing.left img {transform:translateX(-5%)}
 #fan button.playing[aria-pressed=true] {--lift:-4%;filter:brightness(1.02);box-shadow:0 0 0 2px #ec9260,0 10px 20px #0006}
 @media(hover:hover) {
   #fan button:hover:not([aria-pressed=true]) {--lift:-5%;filter:brightness(1)}
@@ -206,7 +203,7 @@ button:disabled {cursor:default}
   #fan .playing b {font-size:23px}
 }
 @media (max-aspect-ratio:1/1) {
-  #home {height:max(100svh,600px);--w:min(14.5svh,24vw,210px)}
+  #home {height:max(100dvh,520px);--w:min(14.5svh,24vw,210px)}
   .night {height:48%;align-items:center}
   .opening {margin-left:9%;padding-bottom:0}
   .opening h1 {font-size:80px}
@@ -250,6 +247,7 @@ button:disabled {cursor:default}
   .turn {width:216px}
 }
 @media(max-aspect-ratio:1/1) and (max-height:800px) {
+  .opening {position:absolute;top:max(calc(env(safe-area-inset-top) + 46px),calc(24dvh - 104px))}
   #preview {gap:8px}
   #preview .turn {width:213px;aspect-ratio:1/1.16}
   #preview .bio {padding:14px 20px}
@@ -265,22 +263,30 @@ button:disabled {cursor:default}
   .opening p {font-size:14px;line-height:1.7}
   .cast h2 {font-size:15px}
 }
+@media(max-aspect-ratio:1/1) and (max-height:600px) {
+  #preview .turn {width:min(230px,calc(100vw - 92px));aspect-ratio:1.42}
+  #preview .bio {display:block;padding:14px}
+  #preview .bio h3 {display:inline;font-size:22px}
+  #preview .bio small {display:inline;margin-left:8px}
+  #preview .bio p {font-size:13px;line-height:1.5}
+}
 @media(max-height:575px) and (min-aspect-ratio:1/1) {
   .sky {--anchor:72.7%}
-  #home {height:max(100svh,350px);--w:clamp(73px,20svh,117px)}
+  #home {height:max(100dvh,290px);--w:clamp(62px,20svh,117px)}
   .night {height:48%;align-items:center;padding:0}
-  .opening {margin-left:10%;padding-bottom:3%}
+  .opening {margin-left:max(10%,calc(env(safe-area-inset-left) + 48px));padding-bottom:1%}
   .opening h1 {font-size:42px;margin:3px 0 4px}
   .opening p {font-size:12px;line-height:1.46}
   .date {font-size:11px;gap:4px}
   .date span {display:none}
   .date time {display:inline}
-  #sound,#about {top:1px;width:44px;justify-content:center}
-  #sound {right:1%}
-  #about {left:1%}
+  #sound,#about {top:max(1px,env(safe-area-inset-top));width:44px;justify-content:center}
+  #sound {right:max(1%,env(safe-area-inset-right))}
+  #about {left:max(1%,env(safe-area-inset-left))}
   #sound span,#about span {display:none}
   .cast {height:52%}
-  .cast h2 {font-size:14px;bottom:6%}
+  .table {bottom:env(safe-area-inset-bottom)}
+  .cast h2 {font-size:14px;bottom:max(6%,env(safe-area-inset-bottom))}
   .cast h2:before,.cast h2:after {display:none}
   #fan .playing b {font-size:14px}
   #fan button.reverse span {width:25%}
@@ -296,8 +302,15 @@ button:disabled {cursor:default}
   #preview .pick {min-height:35px;font-size:15px}
   #preview .obverse img {width:auto;height:74%}
 }
-@media(min-aspect-ratio:1/1) and (max-width:1100px) and (min-height:576px) {
-  .opening {padding-bottom:6%}
+@media(max-height:400px) and (min-aspect-ratio:1/1) {
+  .sky .lamp {left:5%;top:66%}
+  #preview .turn {width:min(340px,calc(100vw - 98px));aspect-ratio:3.25}
+  #preview .bio {padding:9px 20px}
+}
+@media(min-aspect-ratio:1/1) and (max-width:1130px) and (min-height:576px) {
+  #sound span,#about span {display:none}
+  #about,#sound {min-width:44px;justify-content:center}
+  .opening {margin-left:12%;padding-bottom:3%}
 }
 @media(prefers-reduced-motion:reduce) {
   .opening,.cast h2,.sky {transition:none}

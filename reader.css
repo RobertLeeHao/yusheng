@@ -2,7 +2,8 @@
 #reader {
   --rd-bg:#121d1d; --rd-ink:#f1e6cf; --rd-soft:#aec5bd; --rd-red:#ef825e;
   --rd-line:#afc6b837; --rd-pop:#192526; --rd-paper:#202f2d; --rd-type:var(--serif);
-  position:fixed; inset:0; z-index:12; overflow:auto; overscroll-behavior:contain;
+  position:fixed; inset:0; height:100%; height:100dvh; z-index:12; overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background:var(--rd-bg); color:var(--rd-ink); font:15px/1.5 var(--sans); letter-spacing:0;
 }
 #reader[data-paper=day] {
@@ -22,8 +23,9 @@
 #reader button:disabled {opacity:.4; cursor:default}
 #reader button.rd-tool {min-width:44px;color:var(--rd-soft)}
 #reader button.rd-tool:hover {color:var(--rd-ink)}
-#reader .rd-shell {min-height:100%;padding-bottom:48px}
-#reader .rd-head {display:flex; align-items:center; justify-content:space-between; padding: max(18px,env(safe-area-inset-top)) 5% 10px}
+#reader .rd-shell {height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#reader .rd-scroll {overflow:auto;overscroll-behavior:contain;outline:none;padding-bottom:36px}
+#reader .rd-head {display:flex;align-items:center;justify-content:space-between;padding:8px 5%;border-bottom:1px solid var(--rd-line)}
 #reader .rd-head>.rd-tool {gap:14px;font:20px var(--brush);color:var(--rd-ink)}
 #reader .rd-tools {display:flex;align-items:center;gap:6px}
 #reader .rd-page {width:min(86%,32em);margin:clamp(34px,6svh,80px) auto 0;outline:none;font-size:var(--rd-size)}
@@ -38,8 +40,8 @@
 #reader .rd-prose p {margin:0;text-align:justify;text-indent:2em}
 #reader .rd-prose p+p {margin-top:.51em}
 #reader .rd-prose p+.rd-when {margin:2.8em 0 1.8em}
-#reader .rd-nav {display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:50px;
-  padding-top:12px; border-top:1px solid var(--rd-line)}
+#reader .rd-nav {display:flex;align-items:center;gap:18px;padding:7px max(5%,calc(50% - 340px));
+  border-top:1px solid var(--rd-line)}
 #reader .rd-nav button {color:var(--rd-soft);font:16px var(--serif)}
 #reader .rd-nav button:not(:first-child):nth-last-child(2) {margin-left:auto}
 #reader button.rd-action {color:var(--rd-red);font:17px var(--serif)}
@@ -64,15 +66,66 @@
 #reader .rd-settings [data-do=serif] {font-family:var(--serif)}
 
 @media(max-width:700px) {
-  #reader .rd-head {padding:max(9px,env(safe-area-inset-top)) 5% 7px}
+  #reader .rd-head {padding:3px 5%}
   #reader .rd-head>.rd-tool {gap:10px;font-size:17px}
   #reader .rd-tools {gap:0}
   #reader .rd-page {margin-top:22px}
   #reader .rd-heading h1 {font-size:38px}
   #reader .rd-when {margin:8px 0 27px;font-size:13px}
   #reader .rd-prose {line-height:1.92}
-  #reader .rd-nav {margin-top:32px;gap:10px}
+  #reader .rd-nav {padding:4px 4%;gap:6px;justify-content:space-between}
+  #reader .rd-nav button:not(:first-child):nth-last-child(2) {margin-left:0}
   #reader .rd-nav button,#reader button.rd-action {font-size:15px;gap:4px}
   #reader .rd-sheet {padding:0 16px 18px}
   #reader .rd-deal {gap:8px}
+}
+@media (max-height:740px) {
+  #reader .rd-title {padding:4px 0}
+  #reader .rd-title h2 {font-size:24px}
+  #reader .rd-deal {padding:8px 0}
+  #reader .rd-sheet {padding-bottom:10px}
+  #reader .inspection {margin:2px auto 6px;gap:8px}
+  #reader .inspection .turn {width:210px;aspect-ratio:1}
+  #reader .bio {padding:14px 18px}
+  #reader .bio p {font-size:14px;margin-top:6px;line-height:1.55}
+  #reader .bio h3 {font-size:26px}
+  #reader .rd-sheet:has(.inspection:not([hidden])) .rd-deal {--w:72px}
+  #reader .rd-sheet:has(.inspection:not([hidden])) .playing b {font-size:17px}
+}
+@media (max-height:520px) {
+  #reader .rd-head,#reader .rd-nav {padding:0 4%}
+  #reader .rd-head>.rd-tool {font-size:16px}
+  #reader .rd-nav button,#reader button.rd-action {font-size:15px}
+  #reader .rd-page {margin-top:10px}
+  #reader .rd-heading {display:flex;align-items:center;justify-content:center;gap:16px}
+  #reader .rd-heading h1 {font-size:24px;margin:0}
+  #reader .rd-when {margin:5px 0 12px}
+  #reader .rd-scroll {padding-bottom:18px}
+  #reader .rd-sheet {
+    inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width:min(540px,calc(100dvw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    padding:0 16px 9px
+  }
+  #reader .rd-deal {--w:clamp(104px,calc(61dvh - 64px),145px)}
+  #reader .rd-settings>div {padding:5px 0}
+}
+@media (max-height:520px) and (min-width:520px) {
+  #reader .rd-sheet:has(.inspection:not([hidden])) {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px
+  }
+  #reader .rd-title {grid-column:1/-1}
+  #reader .inspection {margin:2px 0 0}
+  #reader .inspection .turn {width:100%;height:142px;aspect-ratio:auto}
+  #reader .obverse img {width:auto;height:80%}
+  #reader .bio {display:block;padding:14px 18px}
+  #reader .bio h3,#reader .bio small {display:inline;font-size:22px}
+  #reader .bio small {font-size:14px;margin-left:8px}
+  #reader .bio p {font-size:14px;line-height:1.45;margin-top:4px}
+  #reader .rd-sheet:has(.inspection:not([hidden])) .rd-deal {--w:min(12vw,82px);gap:8px}
+  #reader .rd-sheet:has(.inspection:not([hidden])) .playing {gap:3px}
+}
+@media (max-width:360px) {
+  #reader .rd-nav button,#reader button.rd-action {font-size:14px;gap:2px}
+  #reader .rd-title h2 {font-size:23px}
 }

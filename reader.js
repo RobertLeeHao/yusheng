@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (!window.STORY?.people) return window.deskFailed();
   const root = () => document.getElementById('reader');
   const icon = (name, n = 20) => window.icon(name, n);
   const key = 'yusheng.reader.unlocked';
@@ -63,6 +64,7 @@
     return `<button type="button" class="rd-tool" data-do="${action}" aria-label="${label}" title="${label}">${icon(name)}${text}</button>`;
   }
   function volume() {
+    if (!window.ambience) return '';
     return window.ambience?.on ? tool('volume-2','关闭环境声','sound') : tool('volume-x','开启环境声','sound');
   }
   function dismiss() {
@@ -107,23 +109,23 @@
         ${tool('arrow-left','返回首页','home','<span>再见，余笙</span>')}
         <div class="rd-tools">${volume()}${tool('type','阅读设置','settings')}</div>
       </div>
-      <article class="rd-page" tabindex="-1">
+      <div class="rd-scroll" tabindex="-1"><article class="rd-page">
         <header class="rd-heading">
           <div class="rd-chapter">${chapterLabel(n)} · ${chapter.title}</div>
           <h1>${person.name}</h1>${replay?'<span class="rd-flag">回看</span>':''}
         </header>
         <div class="rd-prose">${prose}</div>
         ${atEnd ? '<div class="rd-final">终</div>' : ''}
+      </article></div>
         <div class="rd-nav">
           ${index ? tool('chevron-left','上一章','prev','上一章') : ''}
           ${controls}
         </div>
-      </article>
     </div>`;
     window.ambience?.scene(scenes[0].place);
     root().scrollTop = 0;
     window.scrollTo(0,0);
-    root().querySelector('.rd-page').focus({preventScroll:true});
+    root().querySelector('.rd-scroll').focus({preventScroll:true});
   }
   function choose() {
     const id = chapters[index], n = index;

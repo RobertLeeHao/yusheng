@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (!window.reader?.unlocked || !window.icon) return window.deskFailed();
   const $ = id => document.getElementById(id);
   const people = Object.fromEntries(window.STORY.people.map(p => [p.id,p.name]));
   const intros = {
@@ -156,6 +157,7 @@
     }
   };
   function updateSound() {
+    if (!window.ambience) { $('sound').hidden=true; return; }
     const on = window.ambience.on;
     $('sound').innerHTML = icon(on ? 'volume-2' : 'volume-x') + '<span>环境声</span>';
     $('sound').setAttribute('aria-pressed', String(on));
@@ -172,10 +174,15 @@
     const open=window.reader.unlocked();
     $('home').dataset.stage=open.length;
     deal(open);
-    window.weather.stage(open.length);
-    window.ambience.scene('澜庭北楼');
+    window.weather?.stage(open.length);
+    window.ambience?.scene('澜庭北楼');
     updateSound();
     window.scrollTo(0,0);
   };
   window.showHome();
+  const essential = [...document.querySelectorAll('.panes,.worktop,#fan img')];
+  Promise.race([
+    Promise.allSettled(essential.map(im=>im.decode())),
+    new Promise(done=>setTimeout(done,1200))
+  ]).then(window.revealDesk);
 })();
