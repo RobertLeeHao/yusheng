@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 500 700" width="500" height="700">
+  <defs>
+    <radialGradient id="jade">
+      <stop stop-color="#16473e"/>
+      <stop offset="1" stop-color="#082822"/>
+    </radialGradient>
+    <pattern id="scale" width="40" height="40" patternUnits="userSpaceOnUse" x="10" y="10">
+      <path d="M0 0Q20 20 40 0M0 40Q20 20 40 40M0 0Q20 20 0 40M40 0Q20 20 40 40M0 20 20 0 40 20 20 40Z" stroke="#b99d5a" stroke-width="1.1" fill="none"/>
+      <path d="M20 16 23 20 20 24 17 20Z" fill="#d7bb79"/>
+    </pattern>
+    <g id="spark" fill="#e4c180">
+      <path d="M0-20Q2-2 13 0Q2 2 0 20Q-2 2-13 0Q-2-2 0-20Z"/>
+    </g>
+    <g id="quarter" stroke="#cfaa67" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="2.2" d="M32 311V93A61 61 0 0 0 93 32H218M36 194Q44 223 69 241Q126 148 214 136Q234 134 250 106"/>
+      <path d="M38 177V98A67 67 0 0 0 98 38H202M43 108Q104 103 108 43M115 42H191Q161 61 143 94Q135 123 112 127Q95 130 95 114Q95 100 106 103Q115 106 108 115"/>
+      <path stroke-width="2.4" d="M37 77Q66 72 74 38Q48 39 43 55Q39 69 54 63Q63 58 54 54M50 169C56 132 117 150 135 103C150 61 123 47 114 74C111 87 125 92 127 79"/>
+      <path d="M44 58 32 32 58 44M61 164C63 139 114 148 133 119M68 203C66 151 151 161 156 67M78 202Q86 171 126 146Q157 126 165 85Q185 67 203 67"/>
+      <path fill="#c9a560" stroke="none" d="M45 144Q42 119 75 113Q54 125 56 136Q69 120 86 126Q77 139 45 144M83 179Q104 147 136 148Q102 163 83 179M108 61Q102 37 86 82Q109 77 108 61M150 67Q164 46 181 46Q164 67 150 67"/>
+      <path stroke-width="2" d="M42 277Q51 308 53 350M42 231Q61 255 61 280M133 175Q188 133 250 143"/>
+      <path d="M42 241Q55 279 35 269Q44 251 48 279M143 167Q200 138 244 151M38 301V336L50 350M28 350 38 322M212 33Q232 48 250 47"/>
+      <circle cx="121" cy="76" r="2.7" fill="#dfbd7a"/>
+      <circle cx="59" cy="195" r="3.2" fill="#dfbd7a"/>
+      <circle cx="38" cy="83" r="2.3" fill="#dfbd7a"/>
+    </g>
+    <g id="crown" fill="none" stroke="#d8b577">
+      <path stroke-width="2.2" d="M250 39C234 65 194 61 194 92Q194 116 214 111Q232 105 217 88Q202 83 207 98M250 39C266 65 306 61 306 92Q306 116 286 111Q268 105 283 88Q298 83 293 98"/>
+      <path d="M250 57 272 86 250 118 228 86ZM216 121Q177 134 183 94M284 121Q323 134 317 94"/>
+      <use xlink:href="#spark" x="250" y="86" stroke="none"/>
+      <circle cx="250" cy="31" r="3.5" fill="#e4c180"/>
+    </g>
+    <g id="petal" fill="none" stroke="#cda662">
+      <path d="M-20-149Q-12-179 0-195Q12-179 20-149M-15-148Q0-215 15-148" stroke-width="1.6"/>
+      <path d="M0-179-5-158 0-151 5-158Z" fill="#d2ad68"/>
+      <path d="M20-146Q16-171 23-173Q33-173 25-158"/>
+      <circle cy="-198" r="2.4" fill="#cfad69"/>
+    </g>
+    <g id="fan">
+      <use xlink:href="#petal"/>
+      <use xlink:href="#petal" transform="rotate(15)"/>
+      <use xlink:href="#petal" transform="rotate(30)"/>
+      <use xlink:href="#petal" transform="rotate(45)"/>
+      <use xlink:href="#petal" transform="rotate(60)"/>
+      <use xlink:href="#petal" transform="rotate(75)"/>
+    </g>
+    <g id="fish">
+      <path fill="#ebca87" d="M-104-5C-98-64-34-107 23-82C47-72 61-54 70-44C81-49 94-48 105-40C89-40 77-34 71-26Q66-11 46-4Q61-24 57-39C31-62 3-55-17-33C-37-10-65 4-96-2L-91-10Z"/>
+      <path fill="#d6ac65" d="M-51-64Q-32-101 17-102L4-84ZM-6-51Q8-33 26-38Q15-18-21-30Z"/>
+      <g fill="none" stroke="#10342d" stroke-linecap="round">
+        <path stroke-width="4" d="M-61-55Q-66-25-44-19"/>
+        <path stroke-width="2.5" d="M-46-56Q-13-85 30-67M-39-42Q-11-73 33-62M-50-29Q-24-57 0-60M67-35Q78-43 89-43"/>
+        <path stroke-width="2" d="M-31-82Q-13-95 5-97M-14-37Q0-26 15-34"/>
+      </g>
+      <circle cx="-78" cy="-28" r="8" fill="#0c332b"/>
+      <circle cx="-80" cy="-30" r="2.3" fill="#ffe7af"/>
+    </g>
+  </defs>
+  <rect width="500" height="700" fill="url(#jade)"/>
+  <rect x="21" y="21" width="458" height="658" fill="url(#scale)" opacity=".23"/>
+  <g stroke="#d7b16a" fill="none">
+    <rect x="13" y="13" width="474" height="674" rx="7" stroke-width="3.8"/>
+    <rect x="21" y="21" width="458" height="658" rx="3" stroke-width="1.7"/>
+    <path d="M21 350 34 340 47 350 34 360ZM479 350 466 340 453 350 466 360Z" fill="#ceaa68"/>
+  </g>
+  <use xlink:href="#quarter"/>
+  <use xlink:href="#quarter" transform="translate(500) scale(-1 1)"/>
+  <use xlink:href="#quarter" transform="translate(0 700) scale(1 -1)"/>
+  <use xlink:href="#quarter" transform="translate(500 700) scale(-1 -1)"/>
+  <use xlink:href="#crown"/>
+  <use xlink:href="#crown" transform="rotate(180 250 350)"/>
+  <g transform="translate(250 350)">
+    <use xlink:href="#fan"/>
+    <use xlink:href="#fan" transform="rotate(90)"/>
+    <use xlink:href="#fan" transform="rotate(180)"/>
+    <use xlink:href="#fan" transform="rotate(270)"/>
+    <g fill="none" stroke="#dbb873">
+      <circle r="146" stroke-width="2.6" fill="#0b2c26"/>
+      <circle r="138" stroke-dasharray="2 5.22566" stroke-width="6"/>
+      <circle r="130" stroke-width="1.6"/>
+      <circle r="120" stroke-width="3"/>
+    </g>
+    <g transform="rotate(-24)">
+      <use xlink:href="#fish"/>
+      <use xlink:href="#fish" transform="rotate(180)"/>
+    </g>
+  </g>
+</svg>

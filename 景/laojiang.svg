@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#263633" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f6efd9">
+<g id="wing">
+<path fill="#3d756b" d="M81 66Q70 49 56 47Q30 40 13 21Q14 54 39 62L25 59Q33 78 54 78L41 80Q57 96 81 81Z"/>
+<path fill="none" d="M38 62L68 73M52 78L70 80M24 40Q33 53 56 59"/>
+<path d="M83 61Q74 45 46 46Q59 61 72 62L59 62Q65 73 81 73Z"/>
+</g>
+<use href="#wing" transform="translate(200 0) scale(-1 1)"/>
+<path fill="#c59853" fill-rule="evenodd" d="M93 81A26 26 0 1 1 107 81V141H136V152H127V159H136V171H119V163H113V171H107V184H93ZM100 40A16 16 0 1 0 100 72A16 16 0 1 0 100 40Z"/>
+<path fill="#bc422e" d="M100 47L106 56L100 65L94 56Z"/>
+<path d="M88 86H112V93H88ZM90 99H110V105H90Z"/>
+<path fill="none" d="M98 110V175M113 146H120"/>
+</svg>

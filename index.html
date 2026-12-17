@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1213">
+  <title>再见，余笙</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <main id="home">
+    <div class="sky">
+      <img class="panes" src="景/window.webp" fetchpriority="high" width="5120" height="776"
+        alt="书桌旁的绿罩灯照着半张图纸。隔着雨水，澜庭北楼一排窗还亮着。">
+      <img class="worktop" src="景/writing.webp" width="5120" height="824" alt="">
+      <img class="lamp" src="景/banker.webp" width="1170" height="1170" alt="">
+      <img class="plan" src="景/plan.webp" width="690" height="828" alt="">
+    </div>
+    <button id="about" type="button" aria-label="作品说明" aria-haspopup="dialog" aria-controls="note" title="作品说明"><span>作品说明</span></button>
+    <button id="sound" type="button" aria-label="环境声"></button>
+    <section class="night" aria-labelledby="title">
+      <div class="opening">
+        <div class="date">序章<i></i>江澜市 · 澜庭北楼<i></i><span>十月十五日　凌晨两点四十</span><time datetime="2026-10-15T02:40">10 月 15 日　02:40</time></div>
+        <h1 id="title">再见<span>，</span>余笙</h1>
+        <p>工人韦长根从三十一楼的脚手架上摔了下来。<br>他手里还攥着半张图纸。<br>楼上，有人回到办公室，删了一段门禁记录。</p>
+      </div>
+      <div id="preview" class="inspection" aria-live="polite" hidden></div>
+    </section>
+    <section class="cast" aria-labelledby="question">
+      <h2 id="question">这一夜，先跟谁走？</h2>
+      <div class="table">
+        <div id="fan"></div>
+      </div>
+    </section>
+    <noscript>请开启 JavaScript 后阅读。</noscript>
+  </main>
+  <main id="reader" hidden></main>
+  <dialog id="note" aria-labelledby="note-title">
+    <div class="note-page">
+      <button type="button" id="note-close" aria-label="关闭作品说明" title="关闭" autofocus></button>
+      <h2 id="note-title">作品说明</h2>
+      <p>《再见，余笙》是一部多视角悬疑小说。你读到的是试读版，故事还在修订中。</p>
+      <h3>虚构声明</h3>
+      <p>故事中的人物、机构与事件均为虚构，如有雷同，纯属巧合。涉及诊疗、办案等情节的描写仅为叙事需要，不构成专业建议。</p>
+      <h3>阅读提醒</h3>
+      <p>部分章节涉及自伤、疾病与死亡，请酌情阅读。</p>
+      <h3>本地记录</h3>
+      <p>本页只在当前浏览器保存已解锁的人数，不记录阅读足迹。清除网站数据或更换设备后，解锁记录可能丢失。</p>
+      <h3>合作联系</h3>
+      <div class="contact">
+        <a id="email" href="mailto:lihao245348419@126.com">lihao245348419@126.com</a>
+        <button id="copy-email" type="button" aria-label="复制邮箱" title="复制邮箱"></button>
+      </div>
+      <div id="copied" role="status"></div>
+    </div>
+  </dialog>
+  <script src="story.js"></script>
+  <script src="sound.js"></script>
+  <script src="icons.js"></script>
+  <script src="reader.js"></script>
+  <script src="weather.js"></script>
+  <script src="deck.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>
