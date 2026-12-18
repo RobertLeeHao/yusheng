@@ -56,7 +56,13 @@
     hint.textContent=blank?window.reader.inkHint:'';
     preview.querySelector('.card-actions').hidden=blank;
     preview.querySelector('.pick').disabled=blank;
-    preview.querySelector('.bio').setAttribute('aria-hidden',String(blank));
+    const back=preview.dataset.back==='true';
+    const flip=preview.querySelector('.flip');
+    flip.title=blank?'翻面':back?'查看插画':'查看人物介绍';
+    flip.setAttribute('aria-label',flip.title);
+    preview.querySelector('.enlarge').hidden=blank || back;
+    preview.querySelector('.bio').setAttribute('aria-hidden',String(blank || !back));
+    preview.querySelector('.obverse').setAttribute('aria-hidden',String(blank || back));
   }
   const cast = document.querySelector('.cast');
   const date=document.querySelector('.opening .date'), intro=document.querySelector('.opening p');
@@ -112,55 +118,148 @@
   window.playingCard = (id,action) => `<button type="button" class="playing" data-id="${id}"
     data-do="${action}" aria-pressed="false">${face(id)}</button>`;
 
-  // Keep translation outside the flip so the card turns around its own centre.
-  function lift(card, target, start) {
-    const turn = target.querySelector('.turn');
-    const end = turn.getBoundingClientRect();
-    const x = start.left+start.width/2-end.left-end.width/2;
-    const y = start.top+start.height/2-end.top-end.height/2;
-    const angle = card.style.getPropertyValue('--a') || '0deg';
-    let pose = `translate(${x}px,${y}px) rotate(${angle}) scale(${start.w/end.width},${start.h/end.height})`;
-    if (card.style.getPropertyValue('--projection') && $('home').classList.contains('deck-ready')) {
-      const rect = fan.getBoundingClientRect();
-      const world = new DOMMatrix(card.style.getPropertyValue('--projection'));
-      pose = new DOMMatrix().translate(rect.left-end.left-end.width/2,rect.top-end.top-end.height/2)
-        .multiply(world).scale(start.w/end.width,start.h/end.height).translate(end.width/2,end.height/2).toString();
+  const illustration=$('illustration');
+  illustration.querySelector('button').innerHTML=icon('x',22);
+  illustration.onclick=()=>illustration.close();
+  function enlarge(id) {
+    if (id==='linyisheng' && lit()) return;
+    const image=illustration.querySelector('img');
+    image.alt=people[id]+'的插画';
+    image.src='景/'+id+'.svg';
+    illustration.showModal();
+  }
+
+  // Keep a stationary hit area while the physical faces turn through edge-on.
+  function bindTurn(target,id) {
+    const pivot=target.querySelector('.pivot'), flip=target.querySelector('.flip');
+    const zoom=target.querySelector('.enlarge');
+    let angle=0, goal=0, frame=0, drag, moved=false;
+    function paint(deg) {
+      angle=deg;
+      pivot.style.transform='perspective(1050px) rotateY('+deg+'deg)';
+    }
+    function settle(turns) {
+      cancelAnimationFrame(frame);
+      goal=turns*180;
+      target.dataset.back=String(Math.abs(turns%2)===1);
+      updateInk();
+      if (still.matches) return paint(goal);
+      const from=angle, start=performance.now();
+      const duration=Math.min(390,140+Math.abs(goal-from)*1.4);
+      function step(now) {
+        if (!pivot.isConnected) return;
+        const t=Math.max(0,Math.min(1,(now-start)/duration));
+        paint(from+(goal-from)*(1-(1-t)**3));
+        if (t<1) frame=requestAnimationFrame(step);
+      }
+      frame=requestAnimationFrame(step);
+    }
+    flip.onpointerdown=e=>{
+      if (!e.isPrimary || e.button!==0) return;
+      moved=false;
+      drag={pointer:e.pointerId,origin:e.clientX,prev:e.clientX,time:e.timeStamp,speed:0};
+      flip.setPointerCapture(e.pointerId);
+    };
+    flip.onpointermove=e=>{
+      if (drag?.pointer!==e.pointerId) return;
+      const delta=e.clientX-drag.origin;
+      if (!moved && Math.abs(delta)<5) return;
+      if (!moved) {
+        moved=true;
+        cancelAnimationFrame(frame);
+        drag.from=angle;
+        zoom.hidden=true;
+      }
+      const dt=e.timeStamp-drag.time;
+      if (dt>0) drag.speed=(e.clientX-drag.prev)/dt;
+      drag.time=e.timeStamp;
+      drag.prev=e.clientX;
+      if (!still.matches) paint(drag.from+delta*180/(flip.clientWidth*.79));
+    };
+    function drop(e) {
+      if (drag?.pointer!==e.pointerId) return;
+      const d=drag;
+      drag=null;
+      if (!moved) return;
+      if (e.type!=='pointerup') return settle(goal/180);
+      const flick=e.timeStamp-d.time<90 ? Math.max(-1,Math.min(1,d.speed)) : 0;
+      const shift=(e.clientX-d.origin+flick*48)/(flip.clientWidth*.79);
+      settle(Math.round(d.from/180+shift));
+    }
+    flip.onpointerup=flip.onpointercancel=flip.onlostpointercapture=drop;
+    flip.onclick=e=>{
+      if (!moved || !e.detail) settle(goal/180+1);
+    };
+    flip.onkeydown=e=>{
+      if (!['ArrowLeft','ArrowRight'].includes(e.key) || e.repeat) return;
+      e.preventDefault();
+      settle(goal/180+(e.key==='ArrowLeft'?-1:1));
+    };
+    zoom.onclick=()=>enlarge(id);
+  }
+
+  function lift(card,target,start) {
+    const turn=target.querySelector('.turn');
+    const end=turn.getBoundingClientRect();
+    const frames=window.tabletop?.flight(card,end);
+    if (frames) {
       window.tabletop.lift(card);
-    } else card.animate([{opacity:0},{opacity:1}],
-      {delay:260,duration:170,fill:'backwards',id:'return-to-hand'});
-    turn.animate([{transform:pose},{transform:'translate(0,0) rotate(0deg) scale(1,1)'}],
-      {duration:395,easing:'cubic-bezier(.29,.42,.23,1)'});
-    turn.querySelector('.pivot').animate([
-      {transform:'perspective(1050px) rotateY(-180deg)'},
-      {transform:'perspective(1050px) rotateY(0deg)'}
-    ],{delay:110,duration:320,fill:'backwards',easing:'cubic-bezier(.36,0,.22,1)'});
-    target.querySelector('.pick').animate([
-      {opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}
-    ],{delay:330,duration:130,fill:'backwards'});
+      turn.animate(frames,{duration:420,easing:'linear',id:'lift'});
+    } else {
+      const x=start.left+start.width/2-end.left-end.width/2;
+      const y=start.top+start.height/2-end.top-end.height/2;
+      const a=card.style.getPropertyValue('--a') || '0deg';
+      const pose='translate('+x+'px,'+y+'px) rotate('+a+') scale('+card.offsetWidth/end.width+')';
+      card.animate([{opacity:0},{opacity:1}],{delay:260,duration:170,fill:'backwards',id:'return-to-hand'});
+      turn.animate([{transform:pose},{transform:'none'}],{duration:420,easing:'cubic-bezier(.24,.6,.2,1)',id:'lift'});
+    }
+    const actions=target.querySelector('.card-actions');
+    for(const el of [actions,target.querySelector('.enlarge'),target.querySelector('.flip')]){
+      el.animate([{opacity:0},{opacity:1}],{delay:295,duration:145,fill:'backwards'});
+    }
+  }
+
+  function returnCard() {
+    const card=fan.querySelector('[aria-pressed="true"]');
+    const turn=preview.querySelector('.turn');
+    if (!turn || !card || still.matches || turn.getAnimations().some(a=>a.id==='lift')) return;
+    const frames=window.tabletop?.flight(card,turn.getBoundingClientRect());
+    if (!frames) return;
+    const old=preview.cloneNode(false);
+    old.removeAttribute('id');
+    old.className='inspection returning';
+    old.inert=true;
+    old.setAttribute('aria-hidden','true');
+    const box=turn.getBoundingClientRect();
+    Object.assign(old.style,{top:box.top+'px',left:box.left+'px',width:box.width+'px'});
+    old.append(turn);
+    $('home').append(old);
+    turn.animate(frames,{duration:300,direction:'reverse'});
+    old.animate([{opacity:1},{opacity:0}],{duration:230}).onfinish=()=>old.remove();
   }
 
   window.showCard = (card, target, choose) => {
-    const id = card.dataset.id;
-    const [role,line] = intros[id];
-    const first = target.hidden;
-    if (!first && card.getAttribute('aria-pressed')==='true') return;
-    const rect = card.getBoundingClientRect();
-    const start = {left:rect.left,top:rect.top,width:rect.width,height:rect.height,
-      w:card.offsetWidth,h:card.offsetHeight};
-    if (first) {
-      const side = card.classList.contains('right') ? 'right' : 'left';
-      target.innerHTML = `<div class="turn"><div class="pivot">
-        <div class="obverse ${side}" aria-hidden="true">${face(id)}</div>
-        <div class="bio"></div>
-      </div></div><p class="ink-hint" hidden></p><div class="card-actions"><button class="contents" hidden aria-haspopup="dialog">${icon('list',18)}选章节</button><button class="pick"></button></div>`;
-      target.hidden = false;
-      if (target===preview) {
-        $('home').classList.add('inspecting');
-        document.documentElement.scrollTop = 0;
-      }
-    }
+    const id=card.dataset.id;
+    const [role,line]=intros[id];
+    if (!target.hidden && card.getAttribute('aria-pressed')==='true') return;
+    const start=card.getBoundingClientRect();
+    if (!target.hidden) returnCard();
+    const side=card.classList.contains('right')?'right':'left';
+    target.innerHTML=`<div class="turn"><div class="pivot">
+      <div class="obverse ${side}">${face(id)}<span>${icon('rotate-3d',19)}</span></div>
+      <div class="bio"></div>
+      <i class="edge"></i>
+    </div>
+    <button type="button" class="flip"></button>
+    <button type="button" class="enlarge ${side}" title="放大插画" aria-label="放大插画" aria-haspopup="dialog">${icon('zoom-in',20)}</button>
+    </div><p class="ink-hint" hidden></p><div class="card-actions"><button class="contents" hidden aria-haspopup="dialog">${icon('list',18)}选章节</button><button class="pick"></button></div>`;
+    target.hidden=false;
+    $('home').classList.add('inspecting');
+    document.documentElement.scrollTop=0;
     target.dataset.person=id;
+    target.dataset.back='false';
     target.classList.remove('developing');
+    bindTurn(target,id);
     const bio = target.querySelector('.bio'), pick = target.querySelector('.pick');
     bio.removeAttribute('aria-label');
     const [story,voice]=line.split('\n');
@@ -174,15 +273,8 @@
     pick.onclick = () => chapter ? window.reader.resume(id) : choose(id);
     updateInk();
     card.parentNode.querySelectorAll('.playing').forEach(b=>b.setAttribute('aria-pressed',String(b===card)));
-    if (!still.matches) {
-      if (first) lift(card,target,start);
-      else if (id!=='linyisheng' || !lit()) {
-        for (const line of bio.children) line.animate([
-          {opacity:.25,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}
-        ],{duration:165,easing:'ease-out'});
-      }
-    }
-    if (card.matches(':focus-visible')) (pick.disabled?lamp:pick).focus({preventScroll:true});
+    if (!still.matches) lift(card,target,start);
+    if (card.matches(':focus-visible')) target.querySelector('.flip').focus({preventScroll:true});
   };
   function closePreview() {
     window.tabletop?.clear();
@@ -220,7 +312,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=motion10';
+      script.src='deck.js?v=cards11';
       document.body.append(script);
     }
   }
