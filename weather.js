@@ -22,19 +22,20 @@
       el.append(image,overlay);
       return {el,image,overlay,ink:overlay.getContext('2d')};
     }
-    const city=plane('city'),north=plane('tower');
-    await Promise.all([city.image.decode(),north.image.decode()]);
-    canvas.before(city.el,north.el);
+    const city=plane('city'),north=document.createElement('div');
+    north.className='view-plane';
+    await city.image.decode();
+    canvas.before(city.el,north);
     canvas.className='weather-glass';
     layers={city,north};
     sky.classList.add('layered');
     sync();
-    return [city.el,north.el,canvas];
+    return [city.el,north,canvas];
   }
   function mergeWindow(){
     if(!layers)return;
     layers.city.el.remove();
-    layers.north.el.remove();
+    layers.north.remove();
     canvas.style.transform='';
     sky.classList.remove('layered');
     layers=null;
@@ -47,7 +48,7 @@
 
   // Clear sky between the painted window posts and the two edges of the tower.
   function placeMoon(at, box) {
-    const skyBands = [[.318,.523,.31],[.537,.61,.345],[.624,.683,.37],
+    const skyBands = tall ? [[.623,.681,.56],[.54,.607,.49]] : [[.318,.523,.31],[.537,.61,.345],[.624,.683,.37],
       [.75,.809,.36],[.75,.778,.51],[.822,.94,.4]];
     const obstacles = [...home.querySelectorAll('.desk-bar button:not([hidden]),.opening h1,.opening .date')]
       .map(el => el.getBoundingClientRect());
@@ -118,8 +119,6 @@
     if (!box.width || !box.height) return;
     w = box.width;
     tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
-    // On a narrow screen leave a strip of sky to the right of the tower.
-    art.style.left=redMoon && tall ? 'min(var(--anchor),60%)' : '';
     const windowRect = art.getBoundingClientRect();
     h = windowRect.height;
     canvas.style.height = h+'px';
@@ -133,21 +132,12 @@
     tower={x:at(3340/5120),scale:windowRect.width/5120};
     light = [[3592,51],[3747,43]].map(([x,y])=>[at(x/5120),y*h/776]);
     if(layers){
-      const scale=tower.scale;
-      function fit({image,overlay,ink},x,width){
-        Object.assign(image.style,{left:at(x/5120)+'px',top:-64*scale+'px',
-          width:width*scale+'px',height:904*scale+'px'});
-        const start=x ? at(x/5120) : 0;
-        const span=x ? width*scale : w;
-        overlay.style.left=start+'px';
-        overlay.style.width=span+'px';
-        overlay.style.height=h+'px';
-        overlay.width=Math.round(span*dpr);overlay.height=canvas.height;
-        ink.setTransform(overlay.width/span,0,0,overlay.height/h,0,0);
-        ink.translate(-start,0);
-      }
-      fit(layers.city,0,5120);
-      fit(layers.north,3420,480);
+      const {image,overlay,ink}=layers.city;
+      Object.assign(image.style,{left:at(0)+'px',top:-64*tower.scale+'px',
+        width:windowRect.width+'px',height:904*tower.scale+'px'});
+      overlay.style.width=w+'px';overlay.style.height=h+'px';
+      overlay.width=canvas.width;overlay.height=canvas.height;
+      ink.setTransform(overlay.width/w,0,0,overlay.height/h,0,0);
       if(redMoon)drawMoon(layers.city.ink);
     }
     panes = new Path2D();
@@ -201,10 +191,7 @@
     ctx.save();
     ctx.translate(tower.x,0);
     ctx.scale(tower.scale,tower.scale);
-    const lights=['111011101111110110','000001110011110001','101110011111010111','000000000001000000',
-      '110111110111111111','000011000011101001','111110110111110110','011111111111011111',
-      '100111110111110111','111111111111111111','000000000001100000','000000011111111000',
-      '000001000000000000','000000000000000000','000000000000000000','010010001001000100'][slot];
+    const lights=litWindows[slot];
     for(let k=0;k<18;k++) {
       const left=k<12;
       const x=left?186+16.46*k:384+15.15*(k-12);
@@ -238,11 +225,7 @@
     const dawn = period==='day'||period==='dawn';
     ctx.clearRect(0, 0, w, h);
     ctx.save();
-    if(layers){
-      const ink=layers.north.ink;
-      ink.clearRect(tower.x,0,580*tower.scale,h);
-      drawTower(ink,dawn);
-    }else{
+    if(!layers){
       ctx.clip(panes);
       if(redMoon)drawMoon(ctx);
       drawTower(ctx,dawn);
@@ -383,7 +366,11 @@
     }catch{message.textContent='没能取得当地天气，窗外仍是江澜。';}
     finally{cityButton.disabled=false;refresh();}
   };
-  window.weather={splitWindow,mergeWindow,story(last){
+  const litWindows=['111011101111110110','000001110011110001','101110011111010111','000000000001000000',
+    '110111110111111111','000011000011101001','111110110111110110','011111111111011111',
+    '100111110111110111','111111111111111111','000000000001100000','000000011111111000',
+    '000001000000000000','000000000000000000','000000000000000000','010010001001000100'];
+  window.weather={splitWindow,mergeWindow,get lights(){return litWindows[slot]},story(last){
     const person=last && window.STORY.people.find(p=>p.id===last.id);
     const page=person?.pages[last.index];
     slot=page?Number(page.slot.slice(1)):0;

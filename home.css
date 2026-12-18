@@ -115,7 +115,7 @@ button:disabled {cursor:default}
 }
 @media (max-aspect-ratio:1/1) {
   /* Offset the window by its painted mullion, which scales with image height. */
-  .sky {--sill:48%;--anchor:min(94%,max(207px,34.5svh))}
+  .sky {--sill:48%;--anchor:85%}
   .sky .panes {opacity:.7}
   .sky .lamp {height:32%;left:0%;top:56%}
 }
@@ -320,6 +320,14 @@ button:disabled {cursor:default}
 .sky.layered>.panes {visibility:hidden}
 .sky .view-plane .panes {transform:none}
 .sky .weather-glass {transform-origin:0 0}
+.sky .office-wall {position:absolute;inset:0 auto auto 0;transform-origin:0 0}
+.sky canvas.office-wall {
+  mask-image:linear-gradient(black 37%,#000e 47%,#0007 74%,transparent 90%);
+  -webkit-mask-image:linear-gradient(black 37%,#000e 47%,#0007 74%,transparent 90%)
+}
+.sky .roof-light {animation:blink-light 2.8s ease-in-out infinite}
+@keyframes blink-light {0%,65%,100%{opacity:.15} 80%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sky .roof-light{animation:none}}
 @media (prefers-reduced-motion:no-preference) and (min-height:520px) {
   #home.deck-ready:not(.inspecting) {touch-action:pinch-zoom}
 }
@@ -494,6 +502,15 @@ button:disabled {cursor:default}
   #preview .bio h3 {display:inline;font-size:22px}
   #preview .bio small {display:inline;margin-left:8px}
   #preview .bio p {font-size:13px;line-height:1.5}
+}
+@media(max-aspect-ratio:1/1) and (max-width:480px) {
+  .opening h1 {font-size:49px}
+}
+@media(max-aspect-ratio:1/1) and (max-width:375px) {
+  .opening h1 {font-size:44px}
+}
+@media(max-aspect-ratio:1/1) and (max-width:345px) {
+  .opening h1 {font-size:40px}
 }
 @media(max-height:575px) and (min-aspect-ratio:1/1) {
   .sky {--anchor:72.7%}
