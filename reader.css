@@ -124,25 +124,8 @@
 #reader .rd-title {position:sticky;z-index:1;top:0;padding:17px 0 12px;display:flex;justify-content:space-between;align-items:center;background:var(--rd-pop)}
 #reader .rd-title h2 {font:normal 29px var(--brush);margin:0}
 #reader .rd-title .rd-tool {margin-right:-10px}
-#reader .rd-desk {display:flex;align-items:center;justify-content:center;gap:10px}
-#reader .rd-blank {position:relative;height:min(41dvh,210px,50vw);aspect-ratio:5/7;
-  background:#10302d;border:1px solid #baa775;outline:1px solid #baa775;outline-offset:-6px;border-radius:5px}
-#reader .rd-blank::after {content:"";position:absolute;inset:0;opacity:0;
-  background:url("景/linyisheng.svg") center/68% auto no-repeat;
-  filter:grayscale(1) invert(1) sepia(.8) hue-rotate(94deg) brightness(1.65) drop-shadow(0 0 4px #61fdad73)}
-#reader .rd-develop .rd-blank::before,#reader .rd-develop :is(.ink-hint,.rd-lamp img,.rd-title h2) {opacity:0}
-#reader .rd-develop .rd-blank::after {opacity:1}
-@media(prefers-reduced-motion:no-preference){
-  #reader .rd-develop .rd-blank::before {transition:opacity .56s}
-  #reader .rd-develop :is(.ink-hint,.rd-lamp img,.rd-title h2) {transition:opacity .25s}
-  #reader .rd-develop .rd-blank::after {transition:opacity .47s .15s}
-}
-#reader .rd-lamp img {display:block;height:min(40dvh,180px,37vw)}
 #reader .rd-sheet.rd-lit {--rd-pop:#10302d;--rd-ink:#acffd7;--rd-red:#acffd7;--rd-soft:#acffd7;
   --rd-line:#96f4be55;text-shadow:0 0 10px #61fdad73}
-#reader .rd-sheet:has(.rd-lamp) {background:#142322;color:#f0dfb6;--rd-soft:#d7ccb7}
-#reader .rd-sheet:has(.rd-lamp) .rd-title {background:transparent}
-#reader .rd-sheet:has(.rd-lamp) h2 {font:18px var(--serif)}
 #reader .rd-settings>div {display:flex;gap:4px;align-items:center;border-top:1px solid var(--rd-line);padding:10px 0}
 #reader .rd-settings span {margin-right:auto;color:var(--rd-soft)}
 #reader .rd-settings button[aria-pressed] {width:76px; min-height:40px}

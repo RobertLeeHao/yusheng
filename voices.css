@@ -303,6 +303,45 @@
   #reader .rd-clinic .rd-record-band {padding:2px 5px}
 }
 
+/* The private call book has a ruled index, not the punched clinic binding. */
+#reader[data-person=linyisheng][data-edition=after] {
+  --rd-bg:#101917;--rd-ink:#e1e9dc;--rd-soft:#a9bcb2;--rd-red:#f3b380;
+  --rd-pop:#162321;--rd-paper:#243733;--rd-line:#adc8b137;
+  --v-accent:#97e4bc;--v-divider:#96dfb750;
+  --v-width:29.5em;--v-leading:2.04;--v-gap:.65em;--v-indent:1em;
+}
+#reader[data-person=linyisheng][data-edition=after][data-paper=day] {
+  --rd-bg:#eeefe6;--rd-ink:#222e29;--rd-soft:#4d6058;--rd-red:#99442b;
+  --rd-pop:#f2f2eb;--rd-paper:#dfe6d9;--rd-line:#253b352e;
+  --v-accent:#1b644c;--v-divider:#33715755;
+}
+#reader[data-person=linyisheng][data-edition=after] .rd-page::before {
+  border:0;width:4px;background:repeating-linear-gradient(var(--v-divider) 0 1px,transparent 1px 16px)
+}
+#reader[data-person=linyisheng][data-edition=after] .rd-page::after {
+  inset:0 0 auto auto;height:2px;width:34px;border-radius:0;box-shadow:none;background:var(--rd-red)
+}
+#reader .rd-callbook {border-top:1px solid var(--v-divider);border-bottom:1px dashed var(--v-divider)}
+#reader .rd-call-strip {display:flex;align-items:center;gap:16px;padding:10px 0 8px}
+#reader .rd-call-strip h1 {position:static;transform:none;margin:0;font:normal 24px/1.35 var(--brush)}
+#reader .rd-call-strip svg {min-width:0;flex:1;height:30px;opacity:.86}
+#reader[data-paper=night] .rd-call-strip svg {filter:drop-shadow(0 0 4px #88f8b54d)}
+#reader .rd-call-strip span {width:34px;text-align:center;color:var(--rd-red);font:24px/1.1 var(--brush);transform:rotate(-7deg)}
+#reader .rd-call-entry {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;
+  padding:0 0 10px;font:14px/1.6 var(--sans);color:var(--rd-soft)}
+#reader .rd-call-entry strong {margin-right:auto;font:600 16px/1.6 var(--serif);color:var(--rd-ink)}
+#reader .rd-call-entry time {font-family:var(--v-mono)}
+@media(max-width:560px) {
+  #reader .rd-call-entry {font-size:13px}
+  #reader .rd-call-entry strong {flex-basis:100%}
+  #reader .rd-call-strip {gap:10px}
+}
+@media(max-height:520px) {
+  #reader .rd-call-strip {padding-block:3px}
+  #reader .rd-call-strip svg {height:18px}
+  #reader .rd-call-entry {padding-bottom:4px}
+}
+
 /* 阿东 — the perforated edge of his trip book. */
 #reader[data-person=adong] {
   --rd-bg:#1a221e;

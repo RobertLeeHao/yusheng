@@ -17,7 +17,8 @@
     @media(prefers-reduced-motion:reduce){#curtain i:after{animation:none}}
   </style>
   <link rel="preload" href="names.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="story.js?v=tilt4" as="script">
+  <link rel="preload" href="story.js?v=deal14" as="script">
+  <link rel="preload" href="deck.js?v=deal14" as="script">
 </head>
 <body>
   <div id="curtain" role="status"><b>再见<em>，</em>余笙</b><i></i><button type="button" hidden>重新加载</button></div>
@@ -34,21 +35,21 @@
       window.revealDesk=()=>{
         clearTimeout(slow);
         cover.style.opacity='0';
-        cover.style.pointerEvents='none';
         setTimeout(()=>{
           cover.remove();
+          document.getElementById('home').inert=false;
           window.dispatchEvent(new Event('deskready'));
-        },240);
+        },matchMedia('(prefers-reduced-motion: reduce)').matches?0:240);
       };
     })();
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
-  <link rel="stylesheet" href="home.css?v=pull13">
-  <link rel="stylesheet" href="reader.css?v=ink9">
-  <link rel="stylesheet" href="voices.css?v=ink9">
+  <link rel="stylesheet" href="home.css?v=deal14">
+  <link rel="stylesheet" href="reader.css?v=deal14">
+  <link rel="stylesheet" href="voices.css?v=deal14">
   <link rel="stylesheet" href="monitor.css?v=pull13">
   <link rel="stylesheet" href="contract.css?v=pull13">
-  <main id="home">
+  <main id="home" inert>
     <div class="sky">
       <img class="panes" src="景/window.webp" fetchpriority="high" width="5120" height="776"
         alt="绿罩台灯旁的桌垫上摊着一手牌，窗外是江澜的澜庭北楼。">
@@ -61,7 +62,6 @@
         <button id="contact" type="button" aria-label="合作联系" aria-haspopup="dialog" aria-controls="note" title="合作联系"><span><i>合作</i>联系</span></button>
       </div>
       <div>
-        <button id="outside" type="button" aria-haspopup="dialog" aria-controls="note" title="窗外天气"><span>江澜天气</span></button>
         <button id="sound" type="button" aria-label="环境声"></button>
         <button type="button" class="author-tip" aria-label="赞赏作者" title="赞赏作者" aria-haspopup="dialog" aria-controls="tip" hidden><span>赞赏<i>作者</i></span></button>
       </div>
@@ -134,12 +134,6 @@
       <h3>本地记录</h3>
       <p>书签、各人物读到的位置、已读章节、解锁进度和阅读设置只保存在当前浏览器里。清除网站数据或更换设备后，记录可能丢失。</p>
       <button id="reset-open" type="button" aria-haspopup="dialog">重置阅读记录</button>
-      </section>
-      <section class="note-weather">
-      <h3>窗外</h3>
-      <p>默认是江澜的天气。选择附近天气时，浏览器会请求定位，仅将取到小数点后一位的经纬度发给 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> 查询天气。本页不保存位置。天气数据按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> 授权，转为画面与环境声。</p>
-      <button id="local-weather" type="button" aria-pressed="false" title="切换附近天气">跟随附近天气</button>
-      <span id="weather-state" role="status"></span>
       <div id="motion-setting" hidden>
         <button id="desk-tilt" type="button" aria-pressed="false" title="切换桌面视差">跟随手机倾斜</button>
         <span id="tilt-state" role="status"></span>
@@ -177,14 +171,14 @@
       <button type="button" id="tip-retry" hidden>重新加载收款码</button>
     </div>
   </dialog>
-  <script src="story.js?v=tilt4"></script>
+  <script src="story.js?v=deal14"></script>
   <script src="sound.js?v=20261218j"></script>
   <script src="icons.js?v=cards11"></script>
   <script src="monitor.js?v=pull13"></script>
   <script src="contract.js?v=pull13"></script>
-  <script src="reader.js?v=pull13"></script>
+  <script src="reader.js?v=deal14"></script>
   <script src="desk.js?v=tilt4"></script>
-  <script src="weather.js?v=axes6"></script>
-  <script src="home.js?v=pull13" onerror="window.deskFailed()"></script>
+  <script src="weather.js?v=deal14"></script>
+  <script src="home.js?v=deal14" onerror="window.deskFailed()"></script>
 </body>
 </html>

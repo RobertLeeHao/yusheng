@@ -11,6 +11,7 @@
     zhouhan:['产品总监','评审会上，他爱让人把钱从哪儿来、到哪儿去，倒着讲一遍。讲不清楚的，散了会留下。'],
     adong:['司机','给董事长开了十二年车。油费、路桥费、停车费，票据分三个夹子收好。替老板家里办的事，他自己留着。'],
     zhaoguoqiang:['董事长','年轻时他给债主续水，续出了一个星期的宽限。现在他两只手端着杯子，等着看谁先来扶。'],
+    lin_day:['心内科主任','病人有话不肯当着家里人讲，她就笑眯眯地支使人家，去，帮我到楼下买瓶水。抽屉里已经攒了好几瓶。'],
     linyisheng:['心内科主任','家里的烧水壶刚跳，电话那头说，轮到您了。她伸手把厨房的灯关了。\n「再讲一遍，哪个笙？」'],
     laojiang:['旅馆老板','晚船靠岸，他总给没赶上饭点的人留两碗饭。旅馆住满了，他情愿让人在大厅睡沙发，也不开三号房。'],
     qianyan:['陌生人','很少有人见他着急。有人等了好几年，来问这回总该轮到我了吧。他看看表，叫人坐，倒一杯白水。']
@@ -93,29 +94,34 @@
   };
   chain.onclick=e=>{if(!moved || !e.detail)releaseChain(true)};
   lamp.onclick=()=>releaseChain(true);
+  window.deskRoute=id=>id==='linyisheng' && lit()?'lin_day':id;
   window.beforeReading=(pid,go)=>{
-    if(pid!=='linyisheng' || !lit()) return go();
-    if ($('home').hidden) return window.reader.shadow(toggleLamp,go);
-    const card=fan.querySelector('[data-id=linyisheng]');
-    if (card) window.showCard(card,preview,go);
+    // A bookmark keeps its own account, even after the lamp has been reset.
+    if ((pid==='linyisheng' && lit()) || (pid==='lin_day' && !lit())) toggleLamp();
+    go();
   };
   function updateInk(){
-    const card=fan.querySelector('[data-id=linyisheng]');
-    if (card) card.setAttribute('aria-label',lit()?'空白牌':'林医生');
     if(preview.hidden) return;
-    const blank=preview.dataset.person==='linyisheng' && lit();
-    const hint=preview.querySelector('.ink-hint');
-    hint.hidden=!blank;
-    hint.textContent=blank?window.reader.inkHint:'';
-    preview.querySelector('.card-actions').hidden=blank;
-    preview.querySelector('.pick').disabled=blank;
+    const id=preview.dataset.person, route=window.deskRoute(id);
+    if (preview.dataset.route!==route) {
+      preview.dataset.route=route;
+      const [role,line]=intros[route];
+      const [story,voice]=line.split('\n');
+      preview.querySelector('.bio').innerHTML=`<h3>${people[id]}</h3><small>${role}</small><p>${story}${voice?'<em>'+voice+'</em>':''}</p>`;
+      const contents=preview.querySelector('.contents'), pick=preview.querySelector('.pick');
+      const chapter=window.reader.resumeChapter(route);
+      contents.hidden=!window.reader.readChapters(route).length;
+      contents.onclick=()=>listChapters(route);
+      pick.innerHTML=(chapter?'继续读'+chapter:'从第一章读起')+icon('arrow-right',18);
+      pick.onclick=()=>chapter?window.reader.resume(route):window.reader.start(route);
+    }
     const back=preview.dataset.back==='true';
     const flip=preview.querySelector('.flip');
-    flip.title=blank?'翻面':back?'查看插画':'查看人物介绍';
+    flip.title=back?'查看插画':'查看人物介绍';
     flip.setAttribute('aria-label',flip.title);
-    preview.querySelector('.enlarge').hidden=blank || back;
-    preview.querySelector('.bio').setAttribute('aria-hidden',String(blank || !back));
-    preview.querySelector('.obverse').setAttribute('aria-hidden',String(blank || back));
+    preview.querySelector('.enlarge').hidden=back;
+    preview.querySelector('.bio').setAttribute('aria-hidden',String(!back));
+    preview.querySelector('.obverse').setAttribute('aria-hidden',String(back));
   }
   const cast = document.querySelector('.cast');
   const date=document.querySelector('.opening .date'), intro=document.querySelector('.opening p');
@@ -128,8 +134,7 @@
   $('chapters-close').onclick=()=>chapters.close();
   chapters.onclick=e=>{if(e.target===chapters)chapters.close()};
   function listChapters(id){
-    if(id==='linyisheng' && lit()) return;
-    $('chapters-title').textContent=people[id]+' · 已读章节';
+    $('chapters-title').textContent=(id==='lin_day'?'林医生 · 门诊':id==='linyisheng'?'林医生 · 来电':people[id])+' · 已读章节';
     const list=$('chapter-list');
     list.replaceChildren();
     for(const {i,label} of window.reader.readChapters(id)){
@@ -141,29 +146,16 @@
     }
     chapters.showModal();
   }
-  const hints = {
-    xiaqiao:'大堂里，谁在打电话？', zhouhan:'三十二楼，有人在等余笙签字。',
-    houjianping:'那件旧夹克，后来在分局见过。', adong:'司机在交接单上签了字。',
-    shenrong:'发布会散了，周寒看见有人递上几页纸。', zhaoguoqiang:'江岸十八号，有人亲自来倒酒。',
-    linyisheng:'余笙去了一趟心内科。', laojiang:'阿东记得旅馆的电话。'
-  };
-  const echoes = {card:'余笙在医院走廊接过一张卡。',call:'林医生还记得那通电话。',
-    key:'谁从旅馆老板手里接过钥匙？',cup:'夏乔在码头跟谁打了个照面？'};
   const notice=$('card-notice');
   let hintTimer;
   function clearNotice(){
     clearTimeout(hintTimer);
     notice.replaceChildren();
   }
-  function lockedCard(hint){
+  function lockedCard(){
     notice.innerHTML=icon('lock-keyhole',15)+'<span>暂未解锁</span>';
-    if(hint){
-      const line=document.createElement('small');
-      line.textContent=hint;
-      notice.append(line);
-    }
     if(!still.matches)notice.animate([{opacity:0,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:155});
-    hintTimer=setTimeout(clearNotice,hint?3400:1900);
+    hintTimer=setTimeout(clearNotice,1600);
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const artPath=id=>'景/'+id+'.svg'+(id==='yusheng'?'?v=bowl13':'');
@@ -176,7 +168,7 @@
   illustration.querySelector('button').innerHTML=icon('x',22);
   illustration.onclick=()=>illustration.close();
   function enlarge(id) {
-    if (id==='linyisheng' && lit()) return;
+    illustration.classList.toggle('glow',id==='linyisheng' && !lit());
     const image=illustration.querySelector('img');
     image.alt=people[id]+'的插画';
     image.src=artPath(id);
@@ -292,9 +284,8 @@
     old.animate([{opacity:1},{opacity:0}],{duration:230}).onfinish=()=>old.remove();
   }
 
-  window.showCard = (card, target, choose) => {
+  window.showCard = (card, target) => {
     const id=card.dataset.id;
-    const [role,line]=intros[id];
     if (!target.hidden && card.getAttribute('aria-pressed')==='true') return;
     const start=card.getBoundingClientRect();
     if (!target.hidden) returnCard();
@@ -306,7 +297,7 @@
     </div>
     <button type="button" class="flip"></button>
     <button type="button" class="enlarge ${side}" title="放大插画" aria-label="放大插画" aria-haspopup="dialog">${icon('zoom-in',20)}</button>
-    </div><p class="ink-hint" hidden></p><div class="card-actions"><button class="contents" hidden aria-haspopup="dialog">${icon('list',18)}选章节</button><button class="pick"></button></div>`;
+    </div><div class="card-actions"><button class="contents" hidden aria-haspopup="dialog">${icon('list',18)}选章节</button><button class="pick"></button></div>`;
     target.hidden=false;
     $('home').classList.add('inspecting');
     document.documentElement.scrollTop=0;
@@ -314,17 +305,7 @@
     target.dataset.back='false';
     target.classList.remove('developing');
     bindTurn(target,id);
-    const bio = target.querySelector('.bio'), pick = target.querySelector('.pick');
-    bio.removeAttribute('aria-label');
-    const [story,voice]=line.split('\n');
-    bio.innerHTML = `<h3>${people[id]}</h3><small>${role}</small><p>${story}${voice?'<em>'+voice+'</em>':''}</p>`;
-    const contents=target.querySelector('.contents');
-    const chapter=target===preview && window.reader.resumeChapter(id);
-    contents.hidden=target!==preview || !window.reader.readChapters(id).length;
-    contents.onclick=()=>listChapters(id);
-    pick.innerHTML = (chapter?'继续读'+chapter:'从第一章读起')+icon('arrow-right',18);
-    pick.disabled=false;
-    pick.onclick = () => chapter ? window.reader.resume(id) : choose(id);
+    delete target.dataset.route;
     updateInk();
     card.parentNode.querySelectorAll('.playing').forEach(b=>b.setAttribute('aria-pressed',String(b===card)));
     if (!still.matches) lift(card,target,start);
@@ -363,12 +344,6 @@
     clearNotice();
     updateInk();
     window.tabletop?.deal();
-    if (!$('deck-source')) {
-      const script=document.createElement('script');
-      script.id='deck-source';
-      script.src='deck.js?v=pull13';
-      document.body.append(script);
-    }
   }
   fan.onclick = e => {
     const card=e.target.closest('button');
@@ -383,10 +358,10 @@
       if(!card.dataset.hiddenId)return lockedCard();
       if (window.reader.found(card.dataset.hiddenId)) return window.reader.examine(card.dataset.hiddenId);
       if (card.dataset.hiddenId==='qianyan' && !window.reader.missing()) return window.reader.visit();
-      return lockedCard(hints[card.dataset.hiddenId] || echoes[window.reader.missing()]);
+      return lockedCard();
     }
     if (card.getAttribute('aria-pressed')==='true') return closePreview();
-    window.showCard(card,preview,window.reader.start);
+    window.showCard(card,preview);
   };
   document.addEventListener('keydown', e=>{
     if (!$('home').hidden && !document.querySelector('dialog[open]') && e.key==='Escape') closePreview();
@@ -395,7 +370,7 @@
     if (!e.target.closest('button,#preview')) closePreview();
   });
   const note=$('note'), email=$('email');
-  for (const [id,symbol] of [['about','info'],['contact','mail'],['outside','cloud-sun']]) {
+  for (const [id,symbol] of [['about','info'],['contact','mail']]) {
     const button=$(id);
     if (!button.querySelector('svg')) button.insertAdjacentHTML('afterbegin',icon(symbol,18));
     button.onclick=()=>{
@@ -483,12 +458,12 @@
     if (last) {
       $('resume').innerHTML=icon('bookmark',17)+'<span>继续跟随'+last.name+'<small></small></span>'+icon('arrow-right',19);
       $('resume').title='从上次读到的地方继续';
-      const person=window.STORY.people.find(p=>p.id===last.id);
+      const person=last.id==='lin_day'?window.STORY.linDay:window.STORY.people.find(p=>p.id===last.id);
       const page=person.pages[last.index];
       const [,i]=last.node.match(/^s(\d+)p(\d+)$/);
       const scene=person.scenes[i]||person.scenes[page.parts[0][0]];
       date.replaceChildren(scene.date,document.createElement('i'),page.place);
-      $('resume').querySelector('small').textContent=last.chapter+' · '+person.chapters[page.chapter].title;
+      $('resume').querySelector('small').textContent=(last.id==='lin_day'?'门诊 · ':last.id==='linyisheng'?'来电 · ':'')+last.chapter+' · '+person.chapters[page.chapter].title;
       intro.replaceChildren();
     } else {
       date.innerHTML=opening[0];
@@ -505,10 +480,23 @@
     updateSound();
     window.scrollTo(0,0);
   };
-  window.showHome();
-  const essential = [...document.querySelectorAll('.panes,.worktop,#fan img')];
-  Promise.race([
-    Promise.allSettled(essential.map(im=>im.decode())),
-    new Promise(done=>setTimeout(done,1200))
-  ]).then(window.revealDesk);
+  async function openDesk(){
+    window.showHome();
+    await new Promise(resolve=>{
+      const script=document.createElement('script');
+      script.id='deck-source';
+      script.src='deck.js?v=deal14';
+      script.onload=script.onerror=resolve;
+      document.body.append(script);
+    });
+    await Promise.all([window.weather?.ready,window.tabletop?.ready]);
+    if (!window.tabletop) {
+      const essential=document.querySelectorAll('.panes,.worktop,.sky .lamp,#fan img');
+      await Promise.allSettled([...essential].map(img=>img.decode()));
+      window.alignDeskLamp();
+    }
+    // Leave a painted frame under the cover, including the CSS-only desk.
+    requestAnimationFrame(()=>requestAnimationFrame(window.revealDesk));
+  }
+  openDesk().catch(e=>{console.warn(e);window.deskFailed()});
 })();

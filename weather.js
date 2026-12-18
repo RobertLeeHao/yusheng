@@ -9,9 +9,9 @@
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   sky.appendChild(canvas);
   const ctx = canvas.getContext('2d');
-  let layers;
+  let layers, layerReady;
   // Retain the original painted window while the independent layers load.
-  async function splitWindow(){
+  async function buildWindow(){
     function plane(name){
       const el=document.createElement('div'),image=new Image(),overlay=document.createElement('canvas');
       el.className='view-plane';
@@ -42,7 +42,7 @@
     sync();
   }
   let w, h, tall, light, panes, rain, drops, mist;
-  let slot=0, weather="clear", period="night", actual, tower;
+  let slot=0, weather, period, tower;
   let stage = 2, raf = 0, last = 0, time = 0, visible = true;
   let redMoon = false, moonPhoto, moon;
 
@@ -297,7 +297,6 @@
     resize();
     if (w && h) {draw(0); if(!reduced.matches) raf = requestAnimationFrame(tick);}
   }
-  mist = haze();
   new MutationObserver(sync).observe(home, {attributes:true, attributeFilter:['hidden']});
   if (window.IntersectionObserver) {
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(sky);
@@ -306,85 +305,68 @@
   reduced.addEventListener('change', sync);
   window.addEventListener('resize', sync);
   document.addEventListener('visibilitychange', sync);
-  const cityButton=document.getElementById('local-weather');
-  const outside=document.getElementById('outside');
-  const message=document.getElementById('weather-state');
-  function sourceIndicator(){
-    const source=cityButton.disabled?'loading':actual?'local':'story';
-    if (outside.dataset.source===source) return;
-    const [symbol,label]={
-      story:['cloud-sun','江澜天气'],local:['locate-fixed','附近天气'],loading:['loader-circle','获取天气']
-    }[source];
-    outside.dataset.source=source;
-    outside.innerHTML=window.icon(symbol,18)+'<span>'+label+'</span>';
-    cityButton.setAttribute('aria-pressed',String(source==='local'));
-  }
-  const kinds=['clear','cloud','drizzle','clear','fog','rain','cloud'];
+  // One sky per story interval across all viewpoints, including the opening.
+  const forecast=[
+    ['midnight','fog'],   // S0  10月15日，江上起雾
+    ['night','clear'],    // S1  10月22日，交玉
+    ['dusk','cloud'],     // S2  10月23日，门厅
+    ['night','clear'],    // S3  红月
+    ['dawn','cloud'],     // S4  醒来
+    ['night','rain'],     // S5  江岸十八号，次日雨歇
+    ['day','cloud'],      // S6  结盟
+    ['day','cloud'],      // S7  32 楼
+    ['day','clear'],      // S8  名单
+    ['dusk','drizzle'],   // S9  发布会，门外雨丝很细
+    ['midnight','clear'], // S10 后半夜月亮出来
+    ['day','cloud'],      // S11 审讯
+    ['day','clear'],      // S12 上岛
+    ['night','cloud'],    // S13 三号房
+    ['dawn','fog'],       // S14 海堤
+    ['dusk','cloud']      // S15 便利店的灯箱刚亮，雨停了
+  ];
   function refresh(){
-    const now=new Date(),hour=now.getHours();
-    period=hour<5?'midnight':hour<8?'dawn':hour<17?'day':hour<20?'dusk':hour<23?'night':'midnight';
-    weather=actual?.until>Date.now() ? actual.kind : kinds[(now.getDate()+Math.floor(hour/4)+slot)%kinds.length];
-    if (actual && actual.until<=Date.now()){
-      actual=null;
-      message.textContent='现在是江澜的天气。';
+    [period,weather]=forecast[slot];
+    const lightLevel=period==='day'||period==='dawn'?10:period==='dusk'?6:2;
+    if(!mist || stage!==lightLevel){
+      stage=lightLevel;
+      mist=haze();
     }
-    sourceIndicator();
-    stage=period==='day'||period==='dawn'?10:period==='dusk'?6:2;
     home.dataset.period=period;
     home.dataset.weather=weather;
     home.dataset.slot=slot;
-    mist=haze();
     if (!home.hidden) window.ambience?.outside(period,weather);
     sync();
   }
-  function condition(code){
-    if(code>=95)return 'storm';
-    if(code>=71 && code<=77 || code===85 || code===86)return 'snow';
-    if(code>=61)return 'rain';
-    if(code>=51)return 'drizzle';
-    if(code>=45)return 'fog';
-    return code>1?'cloud':'clear';
-  }
-  cityButton.onclick=async()=>{
-    if(actual){actual=null;message.textContent='现在是江澜的天气。';refresh();return;}
-    cityButton.disabled=true;
-    sourceIndicator();
-    message.textContent='在等窗外的消息……';
-    try {
-      const {coords}=await new Promise((yes,no)=>navigator.geolocation.getCurrentPosition(yes,no,
-        {enableHighAccuracy:false,timeout:8000,maximumAge:1200000}));
-      const q=new URLSearchParams({latitude:coords.latitude.toFixed(1),longitude:coords.longitude.toFixed(1),current:'weather_code'});
-      const ctl=new AbortController();
-      const timer=setTimeout(()=>ctl.abort(),7000);
-      const response=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{signal:ctl.signal,referrerPolicy:'no-referrer'});
-      clearTimeout(timer);
-      if(!response.ok) throw Error();
-      const code=(await response.json()).current?.weather_code;
-      if(!Number.isInteger(code)) throw Error();
-      actual={kind:condition(code),until:Date.now()+3600000};
-      message.textContent='已换成附近的天气，保留一小时。';
-    }catch{message.textContent='没能取得当地天气，窗外仍是江澜。';}
-    finally{cityButton.disabled=false;refresh();}
-  };
   const litWindows=['111011101111110110','000001110011110001','101110011111010111','000000000001000000',
     '110111110111111111','000011000011101001','111110110111110110','011111111111011111',
     '100111110111110111','111111111111111111','000000000001100000','000000011111111000',
     '000001000000000000','000000000000000000','000000000000000000','010010001001000100'];
-  window.weather={splitWindow,mergeWindow,get lights(){return litWindows[slot]},story(last){
-    const person=last && window.STORY.people.find(p=>p.id===last.id);
+  function splitWindow(){
+    layerReady=buildWindow();
+    return layerReady;
+  }
+  // Read after story() and any 3D window setup. The painted window remains
+  // available if the skyline or optional red moon could not be decoded.
+  function firstFrame(){
+    const images=[art];
+    if(redMoon) images.push(moonPhoto);
+    return Promise.allSettled([layerReady,...images.map(image=>image.decode())]).then(sync);
+  }
+  window.weather={splitWindow,mergeWindow,get ready(){return firstFrame()},get lights(){return litWindows[slot]},story(last){
+    const day=last?.id==='lin_day';
+    const person=day ? window.STORY.linDay : last && window.STORY.people.find(p=>p.id===last.id);
     const page=person?.pages[last.index];
-    slot=page?Number(page.slot.slice(1)):0;
-    redMoon=!!page && person.chapters[page.chapter].title==='红月';
+    const candidate=Number(page?.slot?.slice(1));
+    slot=forecast[candidate]?candidate:0;
+    redMoon=slot===3;
     if (redMoon && !moonPhoto) {
       // CC0, Cezar Popescu: https://commons.wikimedia.org/wiki/File:Blue_moon_of_31.08.2012.jpg
       moonPhoto=new Image();
       moonPhoto.onload=sync;
       moonPhoto.src='景/red-moon.webp';
     }
-    window.deskStory?.(person,page,last);
+    window.deskStory?.(day && person ? {...person,id:'linyisheng'} : person,page,last);
     refresh();
   }};
-  setInterval(()=>{if(!document.hidden && !home.hidden) refresh()},60000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden && !home.hidden) refresh()});
   refresh();
 })();

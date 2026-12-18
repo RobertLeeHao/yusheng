@@ -5,6 +5,10 @@
   const icon = (name, n = 20) => window.icon(name, n);
   const key = 'yusheng.reader.unlocked';
   const people = Object.fromEntries(window.STORY.people.map(p => [p.id, p]));
+  const day='lin_day', doctor='linyisheng';
+  people[day]=window.STORY.linDay;
+  const cardId=pid=>pid===day ? doctor : pid;
+  const accessible=pid=>opened.has(cardId(pid));
   const {doors,clues,margins=[]} = window.STORY;
   const medium = {
     yusheng:'项目文档',xiaqiao:'备忘录',zhouhan:'打印稿',shenrong:'复核底稿',
@@ -45,7 +49,7 @@
     let data;
     try { data = JSON.parse(raw); } catch { return; }
     if (data === 6 || data === 10) legacy.slice(0,data).forEach(pid=>opened.add(pid));
-    if (Array.isArray(data?.open)) data.open.forEach(pid=>{ if (Object.hasOwn(people,pid)) opened.add(pid); });
+    if (Array.isArray(data?.open)) data.open.forEach(pid=>{ if (legacy.includes(pid)) opened.add(pid); });
     if (Array.isArray(data?.clues)) data.clues.forEach(c=>{ if (clues.includes(c)) seen.add(c); });
     if (Array.isArray(data?.objects)) data.objects.forEach(c=>{ if (Object.hasOwn(props,c)) objects.add(c); });
     if (Array.isArray(data?.ink)) data.ink.forEach(c=>{ if (stamps.has(c)) developed.add(c); });
@@ -122,7 +126,7 @@
   const progress=new Map();
   let last, saveTimer;
   function resolveSpot(last) {
-    if (!opened.has(last?.id) || !Number.isInteger(last.index)) return;
+    if (!accessible(last?.id) || !Number.isInteger(last.index)) return;
     if (!/^s\d+p\d+$/.test(last.node) || !Number.isFinite(last.rel)) return;
     const [,s,oldLine]=last.node.match(/^s(\d+)p(\d+)$/).map(Number);
     const from=last.edition ?? 1;
@@ -158,14 +162,14 @@
   const previous=bookmark();
   if (previous) saveProgress(previous);
   function readChapters(pid) {
-    if (!opened.has(pid)) return [];
+    if (!accessible(pid)) return [];
     return historyFor(pid).chapters.map(i=>({i,label:chapterLabel(i)+' · '+people[pid].chapters[i].title}));
   }
   function resumeChapter(pid) {
-    return opened.has(pid) ? historyFor(pid).spot?.chapter : undefined;
+    return accessible(pid) ? historyFor(pid).spot?.chapter : undefined;
   }
   function restartChapter(pid,i) {
-    if (!opened.has(pid) || !historyFor(pid).chapters.includes(i)) return;
+    if (!accessible(pid) || !historyFor(pid).chapters.includes(i)) return;
     const n=people[pid].pages.findIndex(p=>p.chapter===i);
     if(n>=0) window.beforeReading(pid,()=>{trail.length=0; render(pid,n)});
   }
@@ -244,7 +248,7 @@
     save();
     reveal();
     if (d.clue && seen.size!==clues.length) return;
-    deskHint=({houjianping:'桌边的屏幕亮了',shenrong:'桌上多了两张纸',linyisheng:'桌上有张牌，白的',
+    deskHint=({houjianping:'桌边的屏幕亮了',shenrong:'桌上多了两张纸',
       qianyan:'桌上那张方块六，轻轻响了一声'})[d.to] || '桌上的牌翻过来一张';
     showHint(deskHint);
   }
@@ -361,6 +365,13 @@
     const stamp='<div class="rd-imprint">'+medium[id]+'</div>';
     switch (id) {
       case 'linyisheng': {
+        const wave='<svg aria-hidden="true" viewBox="0 0 164 36" preserveAspectRatio="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 17v2m5-4v6m5-9v12m5-10v8m5-13v18m5-24v30m5-22v14m5-10v6m5-4v2m5-4v6m5-8v10m5-16v22m5-19v16m5-13v10m5-12v14m5-21v28m5-24v20m5-15v10m5-8v6m5-4v2m5-2v2m5-4v6m5-8v10m5-12v14m5-17v20m5-14v8m5-6v4m5-8v12m5-17v22m5-19v16m5-11v6m5-4v2m5-2v2"/></svg>';
+        return `<header class="rd-record rd-callbook">
+          <div class="rd-call-strip"><h1>电话手记</h1>${wave}<span aria-label="本章第${number}页">${folio}</span></div>
+          <div class="rd-call-entry"><strong>${chapter}</strong>${time}<span>${place}</span></div>
+        </header>`;
+      }
+      case 'lin_day': {
         const personal=['家','母亲家','车里','梧桐路楼下','便利店门口'].includes(page.place);
         const pulse=`<svg aria-hidden="true" viewBox="0 0 144 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M0 25H18q4 0 6-4t6 0q2 4 5 4h10l4 5 5-26 6 36 5-15h12c9 0 10-10 19-10s10 10 19 10h29"/></svg>`;
         return `<header class="rd-record ${personal?'rd-personal':'rd-clinic'}">
@@ -397,7 +408,8 @@
     root().dataset.paper = cfg.paper ? 'day' : 'night';
     root().style.setProperty('--rd-size', cfg.size + 'px');
     root().dataset.face = cfg.face;
-    if (cfg.styled) root().dataset.person=id;
+    root().dataset.edition=id===doctor?'after':id===day?'before':'';
+    if (cfg.styled) root().dataset.person=cardId(id);
     else delete root().dataset.person;
     const person=people[id], pageData=person.pages[n], next=person.pages[n+1];
     const chapter=person.chapters[pageData.chapter], first=person.pages[n-1]?.chapter!==pageData.chapter;
@@ -458,7 +470,7 @@
     watch(scroller);
   }
   function start(pid) {
-    if (!opened.has(pid)) return;
+    if (!accessible(pid)) return;
     window.beforeReading(pid,()=>{
       trail.length=0;
       render(pid,0);
@@ -470,7 +482,9 @@
     if (d.clue && !opened.has(d.to)) return visit(el);
     notice(d);
     if (found(d.to)) return examine(d.to,()=>choices(d,el));
-    window.beforeReading(d.to,()=>choices(d,el));
+    const destination=d.to===doctor && window.deskRoute?.(doctor)===day
+      ? {...d,to:day,landing:d.dayLanding} : d;
+    window.beforeReading(destination.to,()=>choices(destination,el));
   }
   function examine(pid,continueReading) {
     if(!found(pid)) return;
@@ -521,25 +535,6 @@
       ],{duration:paper?320:255,easing:'cubic-bezier(.22,.64,.24,1)'});
     }
   }
-  const inkHint='光太亮，牌上的字还看不清。';
-  function shadow(off,go) {
-    openSheet('空白牌','<div class="rd-desk"><button type="button" class="rd-lamp" title="关灯" aria-label="关灯"><img src="景/banker.webp" alt=""></button><div class="rd-blank" role="img" aria-label="空白牌"></div></div><p class="ink-hint">'+inkHint+'</p>');
-    const blank=sheet, lamp=blank.querySelector('.rd-lamp');
-    lamp.onclick=()=>{
-      lamp.disabled=true;
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        lamp.animate([{rotate:'0deg'},{rotate:'2deg',translate:'0 3px'},{rotate:'0deg'}],{duration:210});
-      off();
-      blank.classList.add('rd-develop');
-      const finish=()=>{
-        if (sheet!==blank) return;
-        dismiss();
-        go();
-      };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
-      else setTimeout(finish,740);
-    };
-  }
   function choices(d,el){
     const {name}=people[d.to];
     // Only offer the night on the stairs once the reader has heard the message
@@ -556,7 +551,7 @@
   }
   function follow(action) {
     const {d,el,recording}=pending;
-    if (!opened.has(d.to) || (action==='recording' && !recording)) return;
+    if (!accessible(d.to) || (action==='recording' && !recording)) return;
     const offset=el.getBoundingClientRect().top-root().querySelector('.rd-scroll').getBoundingClientRect().top;
     trail.push({id,index,anchor:'[data-link="'+el.dataset.link+'"]',offset});
     render(d.to,action==='recording'?recording.source.page:action==='here'?d.landing:0);
@@ -566,7 +561,7 @@
     const inn=document.getElementById('inn'), card=inn.querySelector('#six');
     const message=inn.querySelector('p'), enter=inn.querySelector('#enter');
     const night=()=>new Date().getHours()>=20 || new Date().getHours()<6;
-    const hint=()=>night()?'灯还亮着，柜台后面没人。':'店主出去了。晚上八点才回来。';
+    const hint=()=>night()?'灯还亮着，柜台后面没人。':'店主出去了。门上挂着一把锁。';
     let taps=0;
     let then;
     message.textContent=hint();
@@ -684,5 +679,5 @@
       navigate(e.key==='ArrowLeft'?'prev':'next');
     }
   });
-  window.reader = {start,unlocked,bookmark,resume,resumeChapter,readChapters,restartChapter,reset,visit,shadow,inkHint,found,examine,missing:()=>clues.find(c=>!seen.has(c))};
+  window.reader = {start,unlocked,bookmark,resume,resumeChapter,readChapters,restartChapter,reset,visit,found,examine,missing:()=>clues.find(c=>!seen.has(c))};
 })();
