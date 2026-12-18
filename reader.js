@@ -323,7 +323,7 @@
       clearTimeout(saveTimer);
       saveTimer=setTimeout(remember,130);
     },{passive:true});
-    window.ambience?.scene(pageData.place);
+    window.ambience?.scene(pageData.place,pageData.slot);
     watch(scroller);
   }
   function start(pid) {
@@ -386,19 +386,24 @@
   }
   function choices(d,el){
     const {name}=people[d.to];
-    pending={d,el};
+    // Only offer the night on the stairs once the reader has heard the message
+    // and met Zhou Han. Use the same pair of passages as the marginal notes.
+    const recording=d.meet==='a6' && id==='yusheng' && d.to==='zhouhan' &&
+      margins.find(m=>m.key==='zhouhan-S0-yusheng-S0' && developed.has(m.key+'-target'));
+    pending={d,el,recording};
     const ink=d.to==='linyisheng';
     openSheet(name,`${ink ? '<p class="rd-call">「再讲一遍，哪个笙？」</p>' : ''}<div class="rd-choices">
       <button data-do="here">读${name}此刻的故事${icon('arrow-right',17)}</button>
-      <button data-do="begin">从第一章读起${icon('arrow-right',17)}</button></div>`);
+      <button data-do="begin">从第一章读起${icon('arrow-right',17)}</button>
+      ${recording ? `<button data-do="recording" class="rd-recording"><span><small>十月十五日 · 凌晨</small>回到小郭发语音的那十一秒</span>${icon('arrow-right',17)}</button>` : ''}</div>`);
     if (ink) sheet.classList.add('rd-lit');
   }
-  function follow(here) {
-    const {d,el}=pending;
-    if (!opened.has(d.to)) return;
+  function follow(action) {
+    const {d,el,recording}=pending;
+    if (!opened.has(d.to) || (action==='recording' && !recording)) return;
     const offset=el.getBoundingClientRect().top-root().querySelector('.rd-scroll').getBoundingClientRect().top;
     trail.push({id,index,anchor:'[data-link="'+el.dataset.link+'"]',offset});
-    render(d.to,here?d.landing:0);
+    render(d.to,action==='recording'?recording.source.page:action==='here'?d.landing:0);
   }
   function visit(el) {
     if (seen.size!==clues.length || opened.has('qianyan')) return;
@@ -498,7 +503,7 @@
     }
     if (action==='meet') return offer(el);
     if (action==='turned') return turned(el);
-    if (sheet && pending && ['begin','here'].includes(action)) return follow(action==='here');
+    if (sheet && pending && ['begin','here','recording'].includes(action)) return follow(action);
     if (sheet) return apply(action);
     if (action==='return' && trail.length) {
       const back=trail.pop();

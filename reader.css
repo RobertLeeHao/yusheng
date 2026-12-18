@@ -68,6 +68,8 @@
 #reader .rd-choices button {width:100%;min-height:54px;justify-content:space-between;
   border-top:1px solid var(--rd-line);font:17px var(--serif)}
 #reader .rd-choices button:first-child {color:var(--rd-red)}
+#reader .rd-choices button.rd-recording {border-top-style:dashed;text-align:left;padding-block:13px 4px;line-height:1.5}
+#reader .rd-recording small {display:block;color:var(--rd-soft);font:14px/1.7 var(--serif);margin-bottom:3px}
 #reader .rd-nav {justify-content:space-between}
 #reader .rd-voice {color:var(--rd-soft);font:15px var(--serif)}
 #reader .rd-head [data-do=return] {font:16px var(--serif)}

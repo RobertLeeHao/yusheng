@@ -17,6 +17,8 @@
     drizzle:[.045,.02,.025,.005,0,.001,'drop',6],
     storm:[.07,.06,.063,.012,0,.005,'thunder',19],
     flat:[.045,.01,0,.01,0,0,'pipe',23],
+    laundry:[.032,.004,0,.009,0,0,'basin',9],
+    landing:[.062,.025,0,.006,0,.003,'steps',11],
     office:[.065,.009,0,.015,0,.002,'keys',9],
     hall:[.074,.018,0,.018,0,.002,'foot',15],
     server:[.104,.034,0,.015,0,.006,'fan',10],
@@ -87,6 +89,19 @@
       case 'drop': tone(630+r*210,.009,.1,0,1100,.004);break;
       case 'bird': tone(1850,.004,.15,0,2500);tone(2250,.003,.21,.23,1700);break;
       case 'pipe': tone(330,.005,.23,0,185);break;
+      case 'basin':
+        tone(740+r*90,.008,.088,0,1190,.002);
+        tone(248,.003,.16,.006,228,.003);
+        if(r<.45) tone(815,.004,.085,.36,1170,.002);
+        break;
+      case 'steps':
+        for(let i=0;i<4;i++){
+          const delay=i*.32;
+          wash(530,.038,.14,delay);
+          tone(138,.008,.16,delay,78,.01);
+          wash(310,.014,.25,delay+.11);
+        }
+        break;
       case 'page': wash(1830,.013,.64); break;
       case 'keys': for(let i=0;i<4+r*6;i++) wash(900+Math.random()*1000,.02,.061,i*.143+Math.random()*.09);break;
       case 'foot': for(let i=0;i<5;i++) wash(460,.051,.18,i*.48);break;
@@ -113,7 +128,9 @@
     Object.values(beds).forEach((level,i)=>level.setTargetAtTime(mix[sound][i],ctx.currentTime,.62));
     cue(true);
   }
-  function scene(place){
+  function scene(place,slot){
+    if (slot==='S0' && place==='梧桐路五楼') return change('laundry');
+    if (slot==='S0' && place==='澜庭 31 楼') return change('landing');
     const kinds=[
       [/海堤|江边车旁|^江边$|围堤/,'sea'],[/机房|服务器/,'server'],
       [/电梯|货梯/,'lift'],[/车里|车库|车上|路上|加油站|洗车|环岛东路|停车场|地库|收费站|高架桥/,'car'],
