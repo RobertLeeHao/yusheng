@@ -509,6 +509,17 @@
         if (doors[id][el.dataset.link].to===pid) el.title='读'+people[pid].name+'的故事';
       });
     });
+    if (root().hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const item=document.querySelector('[data-prop="'+pid+'"]');
+      if (!item || item.hidden) return;
+      const a=item.getBoundingClientRect(), b=dialog.getBoundingClientRect();
+      const dx=a.left+a.width/2-b.left-b.width/2, dy=a.top+a.height/2-b.top-b.height/2;
+      const paper=pid==='shenrong';
+      dialog.animate([
+        {transform:`translate(${dx}px,${dy}px) rotate(${paper?-9:5}deg) scale(${a.width/b.width})`,opacity:.3},
+        {transform:'none',opacity:1}
+      ],{duration:paper?320:255,easing:'cubic-bezier(.22,.64,.24,1)'});
+    }
   }
   const inkHint='光太亮，牌上的字还看不清。';
   function shadow(off,go) {
@@ -516,6 +527,8 @@
     const blank=sheet, lamp=blank.querySelector('.rd-lamp');
     lamp.onclick=()=>{
       lamp.disabled=true;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        lamp.animate([{rotate:'0deg'},{rotate:'2deg',translate:'0 3px'},{rotate:'0deg'}],{duration:210});
       off();
       blank.classList.add('rd-develop');
       const finish=()=>{
@@ -572,7 +585,8 @@
     card.onclick=()=>{
       window.ambience?.knock();
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        card.animate([{translate:'0 2px'},{translate:'0 0'}],{duration:220});
+        card.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 3px',rotate:'-.8deg',offset:.18},
+          {translate:'0 -1px',rotate:'.45deg',offset:.62},{translate:'0 0',rotate:'0deg'}],{duration:235});
       const now=performance.now();
       if (!night()) { taps=0; message.textContent=hint(); return; }
       if (now-then>9000) taps=0;

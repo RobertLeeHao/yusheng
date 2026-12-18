@@ -110,7 +110,11 @@
       if (!width) return;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
         index, unit: 1000 / width, moved: false, near: false };
-      pages[index].setPointerCapture(event.pointerId);
+      const page = pages[index];
+      const rect = page.getBoundingClientRect();
+      page.style.setProperty('--ct-grip', event.clientX < rect.left + rect.width / 2 ? 'to left' : 'to right');
+      page.classList.add('ct-gripped');
+      page.setPointerCapture(event.pointerId);
     }
 
     function move(event) {
@@ -140,6 +144,7 @@
     function end(event) {
       if (!drag || drag.id !== event.pointerId) return;
       const { moved, near } = drag;
+      pages[drag.index].classList.remove('ct-gripped');
       drag = null;
       if (!moved) return; // The button's native click also handles keyboard / assistive input.
       suppressClick = true;

@@ -64,6 +64,20 @@
   box-shadow: inset 0 -2px 1px #74533347;
   pointer-events: none;
 }
+.ct-table .ct-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--ct-grip, to right),transparent 64%,#8b684418 82%,#fff6d947 96%,#7e5f393b);
+  opacity: 0;
+}
+.ct-table:not(.ct-near) .ct-page.ct-gripped::before {opacity: 1}
+.ct-table button.ct-page.ct-gripped,
+#reader .ct-table button.ct-page.ct-gripped {
+  cursor: grabbing;
+  box-shadow: inset 0 0 0 1px #85674347, 1px 2px 1px #39221478, 3px 7px 13px #170e079e;
+}
 .ct-table button.ct-page:focus-visible,
 #reader .ct-table button.ct-page:focus-visible {
   outline: 3px solid var(--rd-red, #ec9260);
@@ -102,6 +116,25 @@
 .ct-voice span + span {
   color: var(--rd-red, inherit);
 }
+@media (prefers-reduced-motion:no-preference) {
+  .ct-table .ct-page::before {transition: opacity .15s}
+  /* The upper sheet catches the light as the two pages slip apart. */
+  .ct-papers[data-phase=spread] .ct-table:not(.ct-drag) [data-sheet=supplement]:not(.ct-gripped)::before {
+    animation: ct-curl .38s ease-out;
+  }
+  @keyframes ct-curl {
+    0%,100% {opacity: 0}
+    38% {opacity: 1}
+  }
+  .ct-papers[data-phase=joined] .ct-page .ct-seal {
+    animation: ct-contact .24s .23s ease-out both;
+  }
+  @keyframes ct-contact {
+    from {opacity: .90}
+    to {opacity: 1}
+  }
+}
+.ct-papers[data-phase=joined] .ct-page .ct-seal {opacity: 1}
 @media (prefers-reduced-motion: reduce) {
   .ct-table button.ct-page,
   #reader .ct-table button.ct-page { transition: none !important }

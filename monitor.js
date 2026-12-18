@@ -228,6 +228,7 @@
     function playback(on) {
       if (closed) return;
       running = on;
+      wrap.dataset.playback = on ? 'playing' : 'paused';
       play.dataset.playing = String(on);
       play.title = on ? '暂停' : '播放';
       play.setAttribute('aria-label',play.title);
@@ -257,10 +258,16 @@
       playback(!running);
       if (!running) stopHere();
     };
-    seek.onpointerdown = () => playback(false);
+    seek.onpointerdown = () => {
+      playback(false);
+      wrap.classList.add('cctv-scrubbing');
+    };
     seek.oninput = scrub;
     seek.onchange = () => { scrub(); stopHere(); };
-    seek.onpointerup = () => { if (!running) stopHere(); };
+    seek.onpointerup = seek.onpointercancel = seek.onlostpointercapture = e => {
+      wrap.classList.remove('cctv-scrubbing');
+      if (e.type === 'pointerup' && !running) stopHere();
+    };
     document.addEventListener('visibilitychange',visibility);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     paint(reduced ? 4.4 : 0);
@@ -270,6 +277,7 @@
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange',visibility);
       play.onclick = seek.onpointerdown = seek.oninput = seek.onchange = seek.onpointerup = null;
+      seek.onpointercancel = seek.onlostpointercapture = null;
       wrap.remove();
     };
   };

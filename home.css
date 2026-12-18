@@ -44,6 +44,9 @@ button:disabled {cursor:default}
 .worktop {height:calc(100% - var(--sill) + 1px);bottom:0;left:50%;transform:translateX(-50%)}
 .sky .lamp {height:66%;left:8.5%;top:63%;transform:translate(-50%,-50%);z-index:1}
 #lamp-switch {position:absolute;z-index:3;touch-action:manipulation}
+#lamp-chain {position:absolute;z-index:3;cursor:grab;touch-action:none;user-select:none}
+#lamp-chain:active {cursor:grabbing}
+#home:not(.deck-ready) #lamp-chain {display:none}
 #home [data-prop] {position:absolute;z-index:3;top:55%;right:4%;width:min(14vw,21svh);
   aspect-ratio:1.4;min-width:54px;min-height:44px;display:grid;place-items:center;
   filter:drop-shadow(4px 6px 3px #090e0dbf);touch-action:manipulation}

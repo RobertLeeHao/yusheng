@@ -16,7 +16,7 @@
     qianyan:['陌生人','很少有人见他着急。有人等了好几年，来问这回总该轮到我了吧。他看看表，叫人坐，倒一杯白水。']
   };
   const fan = $('fan'), preview = $('preview');
-  const lamp=$('lamp-switch'), shade=document.querySelector('.sky .lamp');
+  const lamp=$('lamp-switch'), chain=$('lamp-chain'), shade=document.querySelector('.sky .lamp');
   function alignLamp(){
     if ($('home').classList.contains('deck-ready')) return;
     const box=shade.getBoundingClientRect(), home=$('home').getBoundingClientRect();
@@ -32,6 +32,8 @@
     const on=!lit();
     lamp.setAttribute('aria-pressed',String(on));
     lamp.title=on?'关灯':'开灯';
+    chain.setAttribute('aria-pressed',String(on));
+    chain.title=on?'拉链关灯':'拉链开灯';
     if (!preview.hidden && preview.dataset.person==='linyisheng') preview.classList.add('developing');
     $('home').classList.toggle('dark',!on);
     clearNotice();
@@ -39,7 +41,58 @@
     window.tabletop?.relight();
     updateInk();
   }
-  lamp.onclick=toggleLamp;
+  let pullFrame=0, held, depth=0, moved=false;
+  function pullTo(amount,swing=0){
+    depth=amount;
+    window.tabletop?.pull(amount,swing);
+  }
+  function releaseChain(commit){
+    cancelAnimationFrame(pullFrame);
+    if(still.matches || !$('home').classList.contains('deck-ready')){
+      pullTo(0);
+      if(commit) toggleLamp();
+      return;
+    }
+    const start=performance.now(), from=depth;
+    const down=commit?Math.max(0,108*(1-from)):0;
+    const peak=commit?1:from;
+    let switched=false;
+    function step(time){
+      const ms=Math.max(0,time-start);
+      if(ms<down) pullTo(from+(1-from)*(ms/down)**1.6);
+      else {
+        if(commit && !switched){switched=true;toggleLamp()}
+        const t=(ms-down)/1000;
+        if(t>=.66 || $('home').hidden){pullTo(0);return}
+        const bounce=Math.exp(-12*t)*Math.cos(27*t);
+        pullTo(peak*Math.max(-.075,bounce),peak*.72*Math.sin(22*t)*Math.exp(-5*t));
+      }
+      pullFrame=requestAnimationFrame(step);
+    }
+    step(start);
+  }
+  chain.onpointerdown=e=>{
+    if (!e.isPrimary || e.button!==0) return;
+    cancelAnimationFrame(pullFrame);
+    moved=false;
+    held={id:e.pointerId,y:e.clientY,range:Math.max(15,Math.min(42,chain.clientHeight*.4))};
+    chain.setPointerCapture(e.pointerId);
+  };
+  chain.onpointermove=e=>{
+    if (held?.id!==e.pointerId) return;
+    const dy=e.clientY-held.y;
+    if (!moved && Math.abs(dy)<4) return;
+    moved=true;
+    if(!still.matches)pullTo(Math.min(1,Math.max(0,dy/held.range)));
+  };
+  chain.onpointerup=chain.onpointercancel=chain.onlostpointercapture=e=>{
+    if (held?.id!==e.pointerId) return;
+    const fire=e.type==='pointerup' && e.clientY-held.y>=held.range*.48;
+    held=null;
+    if (moved || e.type!=='pointerup') releaseChain(fire);
+  };
+  chain.onclick=e=>{if(!moved || !e.detail)releaseChain(true)};
+  lamp.onclick=()=>releaseChain(true);
   window.beforeReading=(pid,go)=>{
     if(pid!=='linyisheng' || !lit()) return go();
     if ($('home').hidden) return window.reader.shadow(toggleLamp,go);
@@ -113,7 +166,8 @@
     hintTimer=setTimeout(clearNotice,hint?3400:1900);
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const art = id => `<img src="景/${id}.svg" alt="" draggable="false">`;
+  const artPath=id=>'景/'+id+'.svg'+(id==='yusheng'?'?v=bowl13':'');
+  const art = id => `<img src="${artPath(id)}" alt="" draggable="false">`;
   const face = id => `${art(id)}<b>${people[id]}</b>`;
   window.playingCard = (id,action) => `<button type="button" class="playing" data-id="${id}"
     data-do="${action}" aria-pressed="false">${face(id)}</button>`;
@@ -125,7 +179,7 @@
     if (id==='linyisheng' && lit()) return;
     const image=illustration.querySelector('img');
     image.alt=people[id]+'的插画';
-    image.src='景/'+id+'.svg';
+    image.src=artPath(id);
     illustration.showModal();
   }
 
@@ -312,7 +366,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=cards11';
+      script.src='deck.js?v=pull13';
       document.body.append(script);
     }
   }
@@ -322,6 +376,10 @@
     clearNotice();
     if (!card.dataset.id) {
       closePreview();
+      if (!still.matches) {
+        if (window.tabletop) window.tabletop.tap(card);
+        else card.animate([{translate:'0 0'},{translate:'0 3px'},{translate:'0 0'}],{duration:195});
+      }
       if(!card.dataset.hiddenId)return lockedCard();
       if (window.reader.found(card.dataset.hiddenId)) return window.reader.examine(card.dataset.hiddenId);
       if (card.dataset.hiddenId==='qianyan' && !window.reader.missing()) return window.reader.visit();

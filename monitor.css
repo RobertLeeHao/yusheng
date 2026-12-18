@@ -32,6 +32,18 @@
     radial-gradient(ellipse at 50% 46%,transparent 45%,#08151766 90%,#030f12c2);
   box-shadow:inset 0 0 15px #031115aa;
 }
+/* A short sync line when the tape catches. Avoid covering the paused frame. */
+@media (prefers-reduced-motion:no-preference) {
+  .cctv[data-playback=paused]:not(.cctv-scrubbing) .cctv-glass::before {
+    content:"";position:absolute;inset:0 0 auto;height:6%;pointer-events:none;
+    background:linear-gradient(transparent,#b7eed024 77%,#daf8dd6b 80%,transparent 88%);
+    animation:cctv-lock .23s ease-out both;
+  }
+  @keyframes cctv-lock {
+    from {transform:translateY(-100%)}
+    to {transform:translateY(1667%);opacity:0}
+  }
+}
 .cctv .cctv-film {display:block;width:100%;height:auto}
 .cctv-stamp,.cctv-loc {
   position:absolute;
@@ -52,6 +64,7 @@
   padding:0 4px;
 }
 .cctv .cctv-play {
+  position:relative;
   width:45px;
   height:45px;
   display:grid;
@@ -66,7 +79,16 @@
   cursor:pointer;
   touch-action:manipulation;
 }
-.cctv .cctv-play:active {transform:translateY(1px);box-shadow:inset 0 1px 5px #0008}
+.cctv .cctv-play::after {
+  content:"";position:absolute;top:5px;right:5px;width:4px;height:4px;border-radius:50%;
+  background:#daaf73;box-shadow:0 0 3px #daaf73aa,0 0 0 1px #102424;
+}
+.cctv-play[data-playing=true]::after {background:#a8e0af;box-shadow:0 0 4px #96ffa4c9,0 0 0 1px #102424}
+.cctv .cctv-play:active {box-shadow:inset 0 2px 5px #000a;background:#253d39}
+@media (prefers-reduced-motion:no-preference) {
+  .cctv .cctv-play {transition:transform .14s ease-out,box-shadow .14s}
+  .cctv .cctv-play:active {transform:translateY(2px);transition-duration:.03s}
+}
 .cctv-play[data-playing=true] i {width:14px;height:16px;border-inline:4px solid currentColor}
 .cctv-play[data-playing=false] i {height:0;width:0;border:9px solid transparent;border-left:15px solid currentColor;margin-right:-12px}
 .cctv-scale {
@@ -106,7 +128,13 @@
   background:transparent;
   --groove:linear-gradient(#071311 0 64%,#5c6b60 92%);
   --slider:linear-gradient(90deg,#6c522f,#a07c46 9%,#c5a672 37%,#372d22 46%,#302e24 54%,#f2dea7 58%,#9d8157 91%,#6c5f49);
+  --thumb-shadow:0 2px 3px #071813;
 }
+.cctv-scrubbing input.cctv-seek {
+  --thumb-shadow:inset 0 1px 3px #18140dcc,0 1px 1px #071813;
+  cursor:grabbing;
+}
+.cctv-scrubbing .cv-clock {color:#ffdf9d}
 .cctv-seek::-webkit-slider-runnable-track {height:7px;border-radius:3px;background:var(--groove)}
 .cctv-seek::-moz-range-track {height:7px;border-radius:3px;background:var(--groove)}
 .cctv-seek::-webkit-slider-thumb {
@@ -116,14 +144,18 @@
   background:var(--slider);
   border:1px solid #241e19;
   border-radius:4px;
-  box-shadow:0 2px 3px #071813;
+  box-shadow:var(--thumb-shadow);
 }
 .cctv-seek::-moz-range-thumb {
   height:24px;width:22px;
   background:var(--slider);
   border:1px solid #241e19;
   border-radius:4px;
-  box-shadow:0 2px 3px #071813;
+  box-shadow:var(--thumb-shadow);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .cctv-scrubbing .cctv-seek::-webkit-slider-thumb {transform:translateY(1px)}
+  .cctv-scrubbing .cctv-seek::-moz-range-thumb {transform:translateY(1px)}
 }
 .cctv button:focus-visible,.cctv input:focus-visible {outline:2px solid var(--ochre);outline-offset:2px}
 .cctv-speaker {
