@@ -32,6 +32,7 @@
     const on=!lit();
     lamp.setAttribute('aria-pressed',String(on));
     lamp.title=on?'关灯':'开灯';
+    if (!preview.hidden && preview.dataset.person==='linyisheng') preview.classList.add('developing');
     $('home').classList.toggle('dark',!on);
     clearNotice();
     window.ambience?.switchLamp();
@@ -159,9 +160,11 @@
       }
     }
     target.dataset.person=id;
+    target.classList.remove('developing');
     const bio = target.querySelector('.bio'), pick = target.querySelector('.pick');
     bio.removeAttribute('aria-label');
-    bio.innerHTML = `<h3>${people[id]}</h3><small>${role}</small><p>${line}</p>`;
+    const [story,voice]=line.split('\n');
+    bio.innerHTML = `<h3>${people[id]}</h3><small>${role}</small><p>${story}${voice?'<em>'+voice+'</em>':''}</p>`;
     const contents=target.querySelector('.contents');
     const chapter=target===preview && window.reader.resumeChapter(id);
     contents.hidden=target!==preview || !window.reader.readChapters(id).length;
@@ -173,7 +176,7 @@
     card.parentNode.querySelectorAll('.playing').forEach(b=>b.setAttribute('aria-pressed',String(b===card)));
     if (!still.matches) {
       if (first) lift(card,target,start);
-      else {
+      else if (id!=='linyisheng' || !lit()) {
         for (const line of bio.children) line.animate([
           {opacity:.25,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}
         ],{duration:165,easing:'ease-out'});
@@ -217,7 +220,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=screen7';
+      script.src='deck.js?v=ink9';
       document.body.append(script);
     }
   }

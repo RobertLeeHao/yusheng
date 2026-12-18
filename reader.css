@@ -7,6 +7,7 @@
   background:var(--rd-bg); color:var(--rd-ink); font:15px/1.5 var(--sans); letter-spacing:0;
 }
 #reader[data-paper=day] {
+  color-scheme:light;
   --rd-bg:#f5f1e6; --rd-ink:#222f30; --rd-soft:#486666; --rd-red:#9a3420;
   --rd-line:#16373a3b; --rd-pop:#f6efde; --rd-paper:#e3ddcc;
 }
@@ -36,6 +37,14 @@
 #reader .author-tip i {font-style:normal}
 #reader .rd-tools,#reader .rd-head>.rd-tool {flex:none}
 #reader .rd-head {gap:8px}
+@media(max-width:430px) {
+  #reader .rd-head>.rd-tool span {display:none}
+  #reader .rd-head:has([data-do=return]) .rd-current-part {display:none}
+}
+@media(max-width:350px) {
+  #reader .rd-head .rd-current-part {display:none}
+  #reader .rd-head:has([data-do=return]) .rd-tool {min-width:40px}
+}
 #reader .rd-voice {font-variant-numeric:tabular-nums}
 @media(max-width:850px) {
   #reader .rd-head .rd-current .rd-medium,#reader .rd-head .author-tip i {display:none}
@@ -116,8 +125,18 @@
 #reader .rd-title h2 {font:normal 29px var(--brush);margin:0}
 #reader .rd-title .rd-tool {margin-right:-10px}
 #reader .rd-desk {display:flex;align-items:center;justify-content:center;gap:10px}
-#reader .rd-blank {height:min(41dvh,210px,50vw);aspect-ratio:5/7;background:var(--stock);
-  border:1px solid #baa775;outline:1px solid #baa775;outline-offset:-6px;border-radius:5px}
+#reader .rd-blank {position:relative;height:min(41dvh,210px,50vw);aspect-ratio:5/7;
+  background:#10302d;border:1px solid #baa775;outline:1px solid #baa775;outline-offset:-6px;border-radius:5px}
+#reader .rd-blank::after {content:"";position:absolute;inset:0;opacity:0;
+  background:url("景/linyisheng.svg") center/68% auto no-repeat;
+  filter:grayscale(1) invert(1) sepia(.8) hue-rotate(94deg) brightness(1.65) drop-shadow(0 0 4px #61fdad73)}
+#reader .rd-develop .rd-blank::before,#reader .rd-develop :is(.ink-hint,.rd-lamp img,.rd-title h2) {opacity:0}
+#reader .rd-develop .rd-blank::after {opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  #reader .rd-develop .rd-blank::before {transition:opacity .56s}
+  #reader .rd-develop :is(.ink-hint,.rd-lamp img,.rd-title h2) {transition:opacity .25s}
+  #reader .rd-develop .rd-blank::after {transition:opacity .47s .15s}
+}
 #reader .rd-lamp img {display:block;height:min(40dvh,180px,37vw)}
 #reader .rd-sheet.rd-lit {--rd-pop:#10302d;--rd-ink:#acffd7;--rd-red:#acffd7;--rd-soft:#acffd7;
   --rd-line:#96f4be55;text-shadow:0 0 10px #61fdad73}

@@ -9,7 +9,7 @@
   const medium = {
     yusheng:'项目文档',xiaqiao:'备忘录',zhouhan:'打印稿',shenrong:'复核底稿',
     zhaoguoqiang:'私人信笺',houjianping:'询问笔录',adong:'出车簿',
-    linyisheng:'门诊病历',laojiang:'陆海旅馆客簿',qianyan:'手记'
+    linyisheng:'心内科',laojiang:'陆海旅馆客簿',qianyan:'手记'
   };
   const marks = new Map(), developed = new Set();
   for (const [i,m] of margins.entries()) {
@@ -90,6 +90,25 @@
   function volume() {
     if (!window.ambience) return '';
     return window.ambience?.on ? tool('volume-2','关闭环境声','sound') : tool('volume-x','开启环境声','sound');
+  }
+  function themeLabel() {
+    return cfg.paper ? '切换到暗黑模式' : '切换到日间模式';
+  }
+  function saveSettings() {
+    try { localStorage.setItem(settingsKey,JSON.stringify(cfg)); } catch {}
+  }
+  function setPaper(day) {
+    cfg.paper=day;
+    saveSettings();
+    root().dataset.paper=day?'day':'night';
+    const toggle=root().querySelector('[data-do=theme]');
+    toggle.title=themeLabel();
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.innerHTML=icon(day?'moon':'sun');
+    if (sheet) {
+      sheet.querySelector('[data-do=day]').setAttribute('aria-pressed',String(day));
+      sheet.querySelector('[data-do=night]').setAttribute('aria-pressed',String(!day));
+    }
   }
   function dismiss() {
     if (sheet) { sheet.close(); sheet.remove(); sheet = null; pending = null; root().querySelector(".rd-scroll")?.rescan?.(); }
@@ -331,6 +350,43 @@
     root().replaceChildren();
     window.showHome();
   }
+  function pageHeading(person,page,first,number,date) {
+    const title=escape(person.chapters[page.chapter].title);
+    const chapter=chapterLabel(page.chapter)+' · '+title;
+    const time='<time>'+escape(date)+'</time>', place=escape(page.place);
+    const when='<div class="rd-when">'+time+'<i></i>'+place+'</div>';
+    const heading=first?`<header class="rd-heading"><div class="rd-chapter">${chapter}</div><h1>${person.name}</h1></header>`:'';
+    if (!cfg.styled) return heading+when;
+    const folio=String(number).padStart(2,'0');
+    const stamp='<div class="rd-imprint">'+medium[id]+'</div>';
+    switch (id) {
+      case 'linyisheng': {
+        const personal=['家','母亲家','车里','梧桐路楼下','便利店门口'].includes(page.place);
+        const pulse=`<svg aria-hidden="true" viewBox="0 0 144 44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M0 25H18q4 0 6-4t6 0q2 4 5 4h10l4 5 5-26 6 36 5-15h12c9 0 10-10 19-10s10 10 19 10h29"/></svg>`;
+        return `<header class="rd-record ${personal?'rd-personal':'rd-clinic'}">
+          <div class="rd-record-band"><span>${personal?'随记':'心内科'}</span>${personal?'':pulse}<span>${chapter}</span></div>
+          <div class="rd-record-fields">${time}<span>${place}</span></div>
+          <h1>${person.name}</h1></header>`;
+      }
+      case 'yusheng':
+        return `<header class="rd-document"><div><b>${String(page.chapter+1).padStart(2,'0')}</b>${title}<span>${medium[id]} / ${folio}</span></div>
+          ${first?'<h1>'+person.name+'</h1>':''}${when}</header>`;
+      case 'xiaqiao':
+        return `<header class="rd-note">${time}<h1>${first?title:place}</h1>
+          ${first?'<div>'+icon('map-pin',15)+place+'</div>':''}</header>`;
+      case 'zhouhan':
+        return `<div class="rd-print"><span>${medium[id]}</span><span>${chapter}</span><span>〔 ${folio} 〕</span></div>
+          ${first?'<header class="rd-heading"><h1>'+person.name+'</h1></header>':''}${when}`;
+      case 'houjianping':
+        return `<header class="rd-transcript"><div><strong>${medium[id]}</strong><span>${chapter}</span></div>
+          <dl><dt>时间</dt><dd>${time}</dd><dt>地点</dt><dd>${place}</dd></dl></header>`;
+      case 'adong':
+        return `<header class="rd-trip"><div>${medium[id]}<b>${chapter}</b></div>
+          <div>${time}<i></i><strong>${place}</strong></div></header>`;
+      default:
+        return heading+stamp+when;
+    }
+  }
   function render(page, n, spot) {
     dismiss();
     stopWatching();
@@ -357,18 +413,14 @@
         ${prev ? tool('arrow-left','回到'+people[prev.id].name,'return','回到'+people[prev.id].name) :
           tool('arrow-left','回到书桌','home','<span>书桌</span>')}
         <div class="rd-current" title="${person.name} · ${chapterLabel(pageData.chapter)} · ${escape(chapter.title)}">
-          <span>${person.name} · ${chapterLabel(pageData.chapter)}</span>
+          <span>${person.name}<span class="rd-current-part"> · ${chapterLabel(pageData.chapter)}</span></span>
           <span class="rd-current-title">${escape(chapter.title)}</span>
-          ${cfg.styled?'<span class="rd-medium">'+medium[id]+'</span>':''}
         </div>
-        <div class="rd-tools">${prev ? tool('x','合上书','home') : ''}${volume()}${tool('type','阅读设置','settings')}</div>
+        <div class="rd-tools">${prev ? tool('x','合上书','home') : ''}${volume()}${tool(cfg.paper?'moon':'sun',themeLabel(),'theme')}${tool('type','阅读设置','settings')}</div>
       </div>
       <div class="rd-scroll" tabindex="-1"><article class="rd-page">
-        ${first?`<header class="rd-heading">
-          <div class="rd-chapter">${chapterLabel(pageData.chapter)} · ${chapter.title}</div>
-          <h1>${person.name}</h1>
-        </header>`:''}
-        <div class="rd-prose">${cfg.styled?'<div class="rd-imprint">'+medium[id]+'</div>':''}<div class="rd-when"><time>${escape(date)}</time><i></i>${escape(pageData.place)}</div>${prose}</div>
+        ${pageHeading(person,pageData,first,pageNumber,date)}
+        <div class="rd-prose">${prose}</div>
         <button data-do="home" type="button" class="rd-hint" hidden></button>
         ${atEnd ? '<div class="rd-final">终</div>' : ''}
       </article></div>
@@ -461,7 +513,19 @@
   const inkHint='光太亮，牌上的字还看不清。';
   function shadow(off,go) {
     openSheet('空白牌','<div class="rd-desk"><button type="button" class="rd-lamp" title="关灯" aria-label="关灯"><img src="景/banker.webp" alt=""></button><div class="rd-blank" role="img" aria-label="空白牌"></div></div><p class="ink-hint">'+inkHint+'</p>');
-    sheet.querySelector('.rd-lamp').onclick=()=>{off();dismiss();go();sheet.classList.add('rd-lit')};
+    const blank=sheet, lamp=blank.querySelector('.rd-lamp');
+    lamp.onclick=()=>{
+      lamp.disabled=true;
+      off();
+      blank.classList.add('rd-develop');
+      const finish=()=>{
+        if (sheet!==blank) return;
+        dismiss();
+        go();
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+      else setTimeout(finish,740);
+    };
   }
   function choices(d,el){
     const {name}=people[d.to];
@@ -550,7 +614,7 @@
     sheet.querySelector('.rd-settings').innerHTML = `
       <div><span>字号</span>${tool('minus','减小字号','smaller')}<output>${cfg.size}</output>${tool('plus','增大字号','bigger')}</div>
       <div><span>字体</span>${press('serif','宋体',cfg.face==='serif')}${press('sans','黑体',cfg.face==='sans')}</div>
-      <div><span>纸色</span>${press('night','墨色',!cfg.paper)}${press('day','暖白',cfg.paper)}</div>
+      <div><span>模式</span>${press('day','日间',cfg.paper)}${press('night','暗黑',!cfg.paper)}</div>
       <div><span>版式</span>${press('styled','随人物',cfg.styled)}${press('uniform','统一',!cfg.styled)}</div>
       <div><span>页边笔迹</span>${press('notes','显示',cfg.notes)}${press('clean','收起',!cfg.notes)}</div>`;
     sheet.querySelector('[data-do=smaller]').disabled = cfg.size<=16;
@@ -563,10 +627,9 @@
     const hint=root().querySelector('.rd-hint').hidden?'':deskHint;
     if (action==='smaller' || action==='bigger') cfg.size = Math.min(27, Math.max(16,cfg.size+(action==='bigger'?1:-1)));
     if (['serif','sans'].includes(action)) cfg.face = action;
-    if (['day','night'].includes(action)) cfg.paper = action==='day';
     if (['styled','uniform'].includes(action)) cfg.styled=action==='styled';
     if (['notes','clean'].includes(action)) cfg.notes=action==='notes';
-    try { localStorage.setItem(settingsKey,JSON.stringify(cfg)); } catch {}
+    saveSettings();
     render(id,index,pos && !pos.first ? {anchor:'#'+pos.node,rel:pos.rel,end:pos.end} : null);
     showHint(hint);
     settings();
@@ -577,6 +640,8 @@
     if (action==='close') return dismiss();
     if (action==='again' || action==='home') return home();
     if (action==='settings') return settings();
+    if (action==='theme') return setPaper(!cfg.paper);
+    if (action==='day' || action==='night') return setPaper(action==='day');
     if (action==='sound') {
       window.ambience?.toggle().then(()=>{el.outerHTML=volume()});
       return;

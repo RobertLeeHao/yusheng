@@ -253,21 +253,40 @@ button:disabled {cursor:default}
 .opening,.cast h2 {transition:opacity .18s}
 .sky {transition:filter .32s}
 .inspecting .opening {opacity:0;pointer-events:none}
+/* The unprinted stock covers the luminous side until the lamp goes out. */
+#home #preview[data-person=linyisheng] :is(.bio,.obverse),
+#home #fan [data-id=linyisheng] {background:#10302d;color:#a2ffce;isolation:isolate}
+#home #preview[data-person=linyisheng] :is(.bio,.obverse)::before,
+#home #fan [data-id=linyisheng]::before,#reader .rd-blank::before {
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:url("景/ink-mark.svg") center/auto 52% no-repeat,var(--stock)
+}
+#home #fan [data-id=linyisheng]::before,#reader .rd-blank::before {background-size:auto 38%,100% 100%}
+#home.dark #preview[data-person=linyisheng] :is(.bio,.obverse)::before,
+#home.dark #fan [data-id=linyisheng]::before,
 #home:not(.dark) #fan [data-id=linyisheng]>*,
-#home:not(.dark) #fan [data-id=linyisheng]:after,
-#home:not(.dark) #preview[data-person=linyisheng] :is(.bio,.obverse)>*,
-#home:not(.dark) #preview[data-person=linyisheng] .card-actions {visibility:hidden}
-#home:not(.dark) #preview[data-person=linyisheng] :is(.bio,.obverse) {background:var(--stock)}
-#home.dark #preview[data-person=linyisheng] :is(.bio,.obverse),
-#home.dark #fan [data-id=linyisheng] {background:#10302d;color:#a2ffce}
-#home.dark #preview[data-person=linyisheng] :is(h3,p,small,b),#home.dark #fan [data-id=linyisheng] b {
+#home:not(.dark) #preview[data-person=linyisheng] :is(.bio,.obverse)>* {opacity:0}
+#home #preview[data-person=linyisheng] :is(.bio,.obverse)>* {position:relative}
+#home #preview[data-person=linyisheng] .obverse b {position:absolute}
+#home #preview[data-person=linyisheng] :is(h3,.bio p,small,b),#home #fan [data-id=linyisheng] b {
   color:#acffd7;text-shadow:0 0 10px #61fdad73}
+#preview[data-person=linyisheng] .bio em {display:block;margin-top:.55em;text-align:right;font:1.1em/1.5 var(--brush)}
+#preview[data-person=linyisheng] h3::before {content:"";display:inline-block;vertical-align:middle;
+  width:1.18em;height:1.18em;margin:-.1em .25em 0 0;background:url("景/linyisheng.svg") center/contain no-repeat;
+  filter:grayscale(1) invert(1) sepia(.8) hue-rotate(94deg) brightness(1.65)}
+#preview[data-person=linyisheng] small {font-family:var(--sans)}
+@media(max-height:690px){#preview[data-person=linyisheng] .bio em {margin:0;font-size:1em}}
 #home.dark #preview[data-person=linyisheng] .pick {background:#173b32;color:#a6ffd2;border:1px solid #86e9b78f}
-#home.dark :is(#preview[data-person=linyisheng],#fan [data-id=linyisheng]) img {
+#home :is(#preview[data-person=linyisheng],#fan [data-id=linyisheng]) img {
   mix-blend-mode:normal;filter:brightness(0) invert(1) sepia(.6) hue-rotate(88deg) drop-shadow(0 0 4px #61fdad73)}
 @media(prefers-reduced-motion:no-preference){
-  #home.dark #preview[data-person=linyisheng] .bio>* {animation:develop .7s ease-out}
-  @keyframes develop {from{opacity:0;filter:blur(4px)} to{opacity:1;filter:none}}
+  #home #preview.developing :is(.bio,.obverse)::before,#home #fan [data-id=linyisheng]::before {
+    transition:opacity .62s ease-in-out}
+  #home #preview.developing :is(.bio,.obverse)>*,#home #fan [data-id=linyisheng]>* {transition:opacity .36s ease-out}
+  #home.dark #preview.developing :is(.bio,.obverse)>*,#home.dark #fan [data-id=linyisheng]>* {
+    transition:opacity .54s ease-out .16s}
+  #home #preview.developing :is(.card-actions,.ink-hint) {animation:develop .34s .27s both}
+  @keyframes develop {from{opacity:0} to{opacity:1}}
 }
 .inspecting .sky {filter:brightness(.58)}
 .turn {position:relative;width:clamp(218px,28svh,268px);aspect-ratio:5/6.45}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 -9 160 160" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <defs>
+    <path id="bell" d="M146 42Q156 28 166 42L172 52L163 51Q156 61 149 51L140 52Z"/>
+    <g id="sprig" stroke-width="3.2">
+      <path fill="currentColor" fill-opacity=".18" d="M83 113Q35 95 31 34Q77 63 83 113ZM92 118Q100 68 166 47Q153 100 92 118Z"/>
+      <path stroke-width="2" d="M40 51L78 105M104 105L151 61"/>
+      <path d="M90 125Q62 9 133 22Q154 23 156 36M104 25Q125 24 125 43M83 51Q100 36 100 57"/>
+      <use href="#bell"/><use href="#bell" x="-31" y="9"/><use href="#bell" x="-56" y="25"/>
+    </g>
+  </defs>
+  <use href="#sprig" x="1.4" y="2" color="#fffbea" stroke="#fffbea" opacity=".96"/>
+  <use href="#sprig" color="#715831" stroke="#715831" opacity=".43"/>
+</svg>

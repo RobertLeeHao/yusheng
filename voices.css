@@ -19,21 +19,7 @@
   z-index:-1;
   pointer-events:none;
 }
-#reader[data-person] .rd-medium,
-#reader[data-person] .rd-imprint {
-  font:14px/1.65 var(--serif);
-  color:var(--rd-soft);
-}
-#reader[data-person] .rd-medium {
-  flex:1;
-  min-width:0;
-  text-align:center;
-  text-overflow:ellipsis;
-  overflow:hidden;
-  white-space:nowrap;
-  margin-inline:10px;
-}
-#reader[data-person] .rd-imprint {display:none}
+#reader[data-person] .rd-imprint {color:var(--rd-soft);font:14px/1.65 var(--serif)}
 #reader[data-person] .rd-prose {line-height:var(--v-leading)}
 #reader[data-person] .rd-prose>p:not(.rd-traces) {text-indent:var(--v-indent)}
 #reader[data-person] .rd-prose>p+p:not(.rd-traces) {margin-top:var(--v-gap)}
@@ -41,11 +27,9 @@
 #reader[data-person] .rd-when i {background:var(--v-accent);flex:none}
 #reader[data-person] .rd-chapter {color:var(--v-accent)}
 #reader[data-person] .rd-heading h1 {font-size:37px}
-#reader[data-person] .rd-heading+.rd-prose {margin-top:14px}
-#reader[data-person] .rd-heading+.rd-prose .rd-when {margin-top:0}
+#reader[data-person] .rd-heading+.rd-imprint {margin-top:14px}
+#reader[data-person] .rd-when {margin-bottom:1.4em}
 @media (max-width:570px) {
-  #reader[data-person] .rd-medium {display:none}
-  #reader[data-person] .rd-imprint {display:block;margin:0 0 5px}
   #reader[data-person] .rd-heading h1 {font-size:33px}
 }
 
@@ -58,13 +42,11 @@
   --v-width:33em;
 }
 #reader[data-person=yusheng][data-paper=day] {--v-accent:#14645d}
-#reader[data-person=yusheng] .rd-heading {text-align:left}
-#reader[data-person=yusheng] .rd-heading h1 {
-  margin-top:8px;
-  font-family:var(--sans);
-  font-weight:600;
-}
-#reader[data-person=yusheng] :is(.rd-medium,.rd-imprint,.rd-chapter) {font-family:var(--sans)}
+#reader .rd-document {font:14px/1.5 var(--sans)}
+#reader .rd-document>div:first-child {display:flex;align-items:center;gap:.75em;color:var(--v-accent)}
+#reader .rd-document b {font:600 17px/1.1 var(--v-mono);border-right:1px solid var(--rd-line);padding-right:.6em}
+#reader .rd-document span {margin-left:auto;color:var(--rd-soft);font:13px var(--v-mono)}
+#reader .rd-document h1 {margin:14px 0;font:600 34px/1.2 var(--sans)}
 #reader[data-person=yusheng] .rd-when {
   justify-content:flex-start;
   padding:0 0 12px;
@@ -116,21 +98,11 @@
   --rd-red:#915600;
   --rd-line:#3b35262b;
 }
-#reader[data-person=xiaqiao] :is(.rd-chapter,.rd-when,.rd-medium,.rd-imprint) {
-  font:14px/1.55 var(--sans);
-}
-#reader[data-person=xiaqiao] .rd-heading {text-align:left}
-#reader[data-person=xiaqiao] .rd-heading h1 {
-  font-family:var(--sans);
-  font-weight:700;
-  margin-top:5px;
-}
-#reader[data-person=xiaqiao] .rd-imprint {color:var(--rd-red)}
-#reader[data-person=xiaqiao] .rd-when {
-  justify-content:flex-start;
-  margin-bottom:1.52em;
-}
-#reader[data-person=xiaqiao] .rd-when i {width:3px;height:3px;background:currentColor;margin:0 9px}
+#reader .rd-note {margin-bottom:1.6em;font:14px/1.6 var(--sans);color:var(--rd-soft)}
+#reader .rd-note time {display:block;text-align:center;font-size:13px}
+#reader .rd-note h1 {font:700 28px/1.3 var(--sans);color:var(--rd-ink);margin:.65em 0 .26em}
+#reader .rd-note div {display:flex;align-items:center;gap:4px;color:var(--rd-red)}
+#reader .rd-note+ .rd-prose {text-wrap:pretty}
 
 /* 周寒 — a printed manuscript. The four marks sit outside the type area. */
 #reader[data-person=zhouhan] {
@@ -163,11 +135,10 @@
   background-repeat:no-repeat;
 }
 #reader[data-person=zhouhan] .rd-heading h1 {font-family:var(--serif);font-weight:700}
-#reader[data-person=zhouhan] .rd-imprint {text-align:right;font:13px/1.5 var(--sans)}
-#reader[data-person=zhouhan] .rd-when {
-  border-top:1px solid var(--rd-line);
-  padding-top:8px;
-}
+#reader .rd-print {display:flex;justify-content:space-between;align-items:center;
+  border-bottom:3px double var(--rd-soft);padding:0 0 6px;font:14px var(--serif);color:var(--rd-soft)}
+#reader .rd-print span:last-child {font:13px var(--v-mono)}
+#reader .rd-print+.rd-heading h1 {margin:19px 0 0}
 #reader[data-person=zhouhan] .rd-when time {font-family:var(--v-mono)}
 
 /* 沈荣 — ledger ruling and an inked review heading. */
@@ -258,68 +229,79 @@
   background:var(--v-accent);
   box-shadow:0 15px var(--v-accent),0 92px var(--v-accent),0 107px var(--v-accent);
 }
-#reader[data-person=houjianping] .rd-heading h1 {font-family:var(--sans);font-weight:600}
-#reader[data-person=houjianping] .rd-imprint {text-align:center;font-weight:600;color:var(--v-accent)}
-#reader[data-person=houjianping] .rd-when {
-  justify-content:space-between;
-  border-bottom:3px double var(--rd-line);
-  padding:7px 0;
-  margin-block:0 17px;
+#reader .rd-transcript {font:14px/1.65 var(--sans);color:var(--rd-soft);margin-bottom:1.3em}
+#reader .rd-transcript>div {display:flex;justify-content:space-between;align-items:baseline;gap:6px;
+  border-bottom:3px double var(--v-accent);padding-bottom:6px}
+#reader .rd-transcript strong {color:var(--v-accent);font:600 22px var(--serif)}
+#reader .rd-transcript dl {display:grid;grid-template-columns:auto 1fr auto 1.3fr;gap:0;margin:0;
+  border-bottom:1px solid var(--rd-line);align-items:center}
+#reader .rd-transcript dt {padding:5px 8px;background:var(--v-baseline)}
+#reader .rd-transcript dd {margin:0;padding:4px 8px;color:var(--rd-ink)}
+@media(max-width:560px){
+  #reader .rd-transcript dl {grid-template-columns:auto 1fr}
+  #reader .rd-transcript dt {padding:3px 8px}
+  #reader .rd-transcript dd {padding:3px 10px}
 }
-#reader[data-person=houjianping] .rd-when i {width:1px;height:14px}
 #reader[data-person=houjianping] .rd-prose>p:not(.rd-traces) {
   background:linear-gradient(to top,var(--v-baseline) 1px,transparent 1px)
     left top / 100% calc(1em * var(--v-leading));
 }
 
-/* 林医生 — a bound clinic record with the date at the left tab. */
+/* 林医生 — the same pressed flower on the record and on the pages kept at home. */
 #reader[data-person=linyisheng] {
-  --rd-bg:#122022;
-  --rd-ink:#e0eeeb;
-  --rd-soft:#9ec4c4;
-  --v-accent:#89cdc9;
-  --v-divider:#8cc9c945;
-  --v-width:32em;
-  --v-leading:1.98;
-  --v-indent:0;
-  --v-gap:.61em;
+  --rd-bg:#111c1e;--rd-ink:#dce8e6;--rd-soft:#a4c3c1;--rd-red:#f7a296;
+  --v-accent:#85d9c7;--v-divider:#86bfb750;--v-grid:#e5938721;
+  --v-width:31em;--v-leading:1.98;--v-indent:0;--v-gap:.61em;
 }
 #reader[data-person=linyisheng][data-paper=day] {
-  --rd-bg:#f4f8f7;
-  --rd-ink:#1c3033;
-  --rd-soft:#3f686d;
-  --v-accent:#1a6f73;
-  --v-divider:#21767756;
+  --rd-bg:#f5f8f5;--rd-ink:#1c3033;--rd-soft:#405e60;--rd-red:#a83532;
+  --v-accent:#146862;--v-divider:#21767756;--v-grid:#c8524a20;
+  --rd-pop:#f4f8f7;--rd-paper:#ddeae5;
 }
 #reader[data-person=linyisheng] .rd-page::before {
-  content:"";
-  inset:0 auto 0 calc(-1 * var(--v-margin));
-  width:1px;
-  background:var(--v-divider);
+  content:"";inset:0 auto 0 calc(-1 * var(--v-margin));border-left:3px double var(--v-divider)
 }
 #reader[data-person=linyisheng] .rd-page::after {
-  content:"";
-  inset:0 auto auto calc(-1 * var(--v-margin) - 2px);
-  width:5px;
-  height:29px;
-  background:var(--v-accent);
+  content:"";top:14px;left:calc(-1 * var(--v-margin) - 3px);
+  width:6px;height:6px;border-radius:50%;background:var(--rd-soft);box-shadow:0 56px var(--rd-soft)
 }
-#reader[data-person=linyisheng] .rd-heading {
-  text-align:left;
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  flex-wrap:wrap;
-  gap:4px 10px;
+#reader .rd-record {
+  position:relative;color:var(--v-accent);margin:0 0 24px;font:14px/1.6 var(--sans);
+  border-bottom:1px solid var(--v-divider)
 }
-#reader[data-person=linyisheng] .rd-heading h1 {margin:0}
-#reader[data-person=linyisheng] :is(.rd-chapter,.rd-imprint,.rd-when) {font-family:var(--sans)}
-#reader[data-person=linyisheng] .rd-when {
-  justify-content:flex-start;
-  padding:7px 0;
-  border-block:1px solid var(--v-divider);
+#reader .rd-record h1 {
+  position:absolute;right:0;bottom:7px;transform:rotate(-6deg);margin:0 0 0 auto;
+  font:normal 23px/1.2 var(--brush)
 }
-#reader[data-person=linyisheng] .rd-when i {width:1px;height:13px;background:var(--v-divider)}
+#reader .rd-record-band,#reader .rd-record-fields {display:flex;align-items:center;gap:10px}
+#reader .rd-record-band {justify-content:space-between}
+#reader .rd-clinic .rd-record-band {
+  padding:5px 9px;border-block:1px solid var(--v-divider);
+  background:linear-gradient(var(--v-grid) 1px,transparent 1px) 0 -1px/100% 7px,
+    linear-gradient(90deg,var(--v-grid) 1px,transparent 1px) 0 0/7px 100%
+}
+#reader .rd-record-band span:first-child {font:600 20px var(--serif)}
+#reader .rd-record-band svg {width:clamp(40px,24%,144px);height:38px;flex-shrink:1;color:var(--rd-red)}
+#reader .rd-record-fields {color:var(--rd-soft);padding:10px 78px 10px 0;flex-wrap:wrap;gap:3px 0}
+#reader .rd-record-fields time {font-family:var(--v-mono);margin-right:12px}
+#reader .rd-record-fields span {padding-left:12px;border-left:1px solid var(--v-divider)}
+#reader .rd-personal {border-bottom:1px dashed var(--v-divider)}
+#reader .rd-personal .rd-record-band {justify-content:flex-start;gap:15px;font-family:var(--serif)}
+#reader .rd-personal .rd-record-band span:first-child {font:28px var(--brush)}
+#reader .rd-personal .rd-record-band::before {content:"";width:44px;height:44px;
+  background:url("景/ink-mark.svg") center/contain no-repeat}
+#reader .rd-personal .rd-record-fields {font-family:var(--serif)}
+#reader .rd-clinic+.rd-prose>p:not(.rd-traces) {text-indent:0}
+#reader .rd-personal+.rd-prose>p:not(.rd-traces) {text-indent:2em}
+#reader[data-person=linyisheng] .rd-traces {border-left:2px solid var(--v-divider);padding-left:10px}
+@media(max-width:520px) {
+  #reader .rd-record-band {gap:5px;font-size:13px}
+  #reader .rd-record-band span:first-child {font-size:17px}
+  #reader .rd-record-fields {display:grid;padding:6px 66px 6px 0;font-size:13px;gap:0}
+  #reader .rd-record-fields span {border:none;padding:0}
+  #reader .rd-record h1 {font-size:20px;bottom:11px}
+  #reader .rd-clinic .rd-record-band {padding:2px 5px}
+}
 
 /* 阿东 — the perforated edge of his trip book. */
 #reader[data-person=adong] {
@@ -343,38 +325,14 @@
   background:repeating-linear-gradient(to bottom,var(--rd-line) 0 3px,transparent 3px 25px);
   border-right:1px dotted var(--rd-line);
 }
-#reader[data-person=adong] .rd-heading {
-  display:flex;
-  align-items:baseline;
-  justify-content:flex-start;
-  flex-wrap:wrap;
-  gap:5px 14px;
-}
-#reader[data-person=adong] .rd-heading h1 {order:-1;margin:0}
-#reader[data-person=adong] :is(.rd-imprint,.rd-when,.rd-chapter) {font-family:var(--v-mono)}
-#reader[data-person=adong] .rd-when {
-  justify-content:flex-start;
-  padding:8px 0;
-  border-block:1px dashed var(--rd-line);
-}
-#reader[data-person=adong] .rd-when i {
-  background:none;
-  height:1px;
-  width:36px;
-  border-top:1px dashed var(--v-accent);
-  position:relative;
-}
-#reader[data-person=adong] .rd-when i::after {
-  content:"";
-  position:absolute;
-  right:0;
-  top:-4px;
-  width:5px;
-  height:5px;
-  transform:rotate(45deg);
-  border:solid var(--v-accent);
-  border-width:1px 1px 0 0;
-}
+#reader .rd-trip {font:14px/1.6 var(--v-mono);color:var(--rd-soft);margin-bottom:1.45em}
+#reader .rd-trip>div {display:flex;gap:10px;align-items:center;justify-content:space-between}
+#reader .rd-trip div+div {flex-wrap:wrap;padding:11px 0;border-block:1px dashed var(--rd-line);margin-top:6px}
+#reader .rd-trip b {font-weight:400}
+#reader .rd-trip strong {font:600 16px var(--sans);color:var(--v-accent)}
+#reader .rd-trip i {flex:1;min-width:20px;height:1px;position:relative;border-top:1px solid var(--v-accent)}
+#reader .rd-trip i::after {content:"";position:absolute;right:0;top:-4px;width:6px;height:6px;
+  transform:rotate(45deg);border:solid var(--v-accent);border-width:1px 1px 0 0}
 
 /* 老蒋 — the facing rules and worn umber ink of the guest register. */
 #reader[data-person=laojiang] {
@@ -531,17 +489,16 @@
     margin:0;
   }
   #reader[data-person] .rd-heading h1 {font-size:24px}
-  #reader[data-person] .rd-heading+.rd-prose {margin-top:7px}
   #reader[data-person] .rd-when {margin-block:2px 12px;padding-block:4px}
-  #reader[data-person] .rd-medium {display:block}
   #reader[data-person] .rd-imprint {display:none}
-}
-@media (max-height:520px) and (max-width:570px) {
-  #reader[data-person] .rd-medium {display:none}
-  #reader[data-person] .rd-imprint {
-    display:table;
-    margin:0 auto 5px;
-    font-size:14px;
-    line-height:1.35;
-  }
+  #reader .rd-record,#reader .rd-trip,#reader .rd-transcript,#reader .rd-note {margin-bottom:12px}
+  #reader .rd-record-band svg {height:25px}
+  #reader .rd-clinic .rd-record-band {padding-block:2px}
+  #reader .rd-record-fields {padding-block:5px}
+  #reader .rd-record h1 {font-size:19px;bottom:5px}
+  #reader .rd-document h1 {display:none}
+  #reader .rd-note {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #reader .rd-note h1 {font-size:20px;margin:0}
+  #reader .rd-transcript strong {font-size:18px}
+  #reader .rd-trip div+div {padding:4px 0}
 }
