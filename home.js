@@ -55,7 +55,25 @@
   const opening=[date.innerHTML,intro.innerHTML];
   $('begin').insertAdjacentHTML('beforeend',icon('arrow-right',20));
   $('begin').onclick=()=>window.reader.start('yusheng');
-  $('resume').onclick=window.reader.resume;
+  $('resume').onclick=()=>window.reader.resume();
+  const chapters=$('chapters');
+  $('chapters-close').innerHTML=icon('x');
+  $('chapters-close').onclick=()=>chapters.close();
+  chapters.onclick=e=>{if(e.target===chapters)chapters.close()};
+  function listChapters(id){
+    if(id==='linyisheng' && lit()) return;
+    $('chapters-title').textContent=people[id]+' · 已读章节';
+    const list=$('chapter-list');
+    list.replaceChildren();
+    for(const {i,label} of window.reader.readChapters(id)){
+      const item=document.createElement('button');
+      item.textContent=label;
+      item.insertAdjacentHTML('beforeend',icon('chevron-right',17));
+      item.onclick=()=>{chapters.close();window.reader.restartChapter(id,i)};
+      list.append(item);
+    }
+    chapters.showModal();
+  }
   const hints = {
     xiaqiao:'大堂里，谁在打电话？', zhouhan:'三十二楼，有人在等余笙签字。',
     houjianping:'那件旧夹克，后来在分局见过。', adong:'司机在交接单上签了字。',
@@ -113,7 +131,7 @@
       target.innerHTML = `<div class="turn"><div class="pivot">
         <div class="obverse ${side}" aria-hidden="true">${face(id)}</div>
         <div class="bio"></div>
-      </div></div><button class="pick"></button>`;
+      </div></div><div class="card-actions"><button class="contents" hidden aria-haspopup="dialog">${icon('list',18)}选章节</button><button class="pick"></button></div>`;
       target.hidden = false;
       if (target===preview) {
         $('home').classList.add('inspecting');
@@ -124,9 +142,13 @@
     const bio = target.querySelector('.bio'), pick = target.querySelector('.pick');
     bio.removeAttribute('aria-label');
     bio.innerHTML = `<h3>${people[id]}</h3><small>${role}</small><p>${line}</p>`;
-    pick.innerHTML = `选择${people[id]}${icon('arrow-right',18)}`;
+    const contents=target.querySelector('.contents');
+    const read=target===preview && window.reader.readChapters(id).length>0;
+    contents.hidden=!read;
+    contents.onclick=()=>listChapters(id);
+    pick.innerHTML = (read?'继续读':'选择'+people[id])+icon('arrow-right',18);
     pick.disabled=false;
-    pick.onclick = () => choose(id);
+    pick.onclick = () => read ? window.reader.resume(id) : choose(id);
     updateInk();
     card.parentNode.querySelectorAll('.playing').forEach(b=>b.setAttribute('aria-pressed',String(b===card)));
     if (!still.matches) {
@@ -176,7 +198,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=20261218g';
+      script.src='deck.js?v=objects1';
       document.body.append(script);
     }
   }
@@ -207,7 +229,7 @@
   const note=$('note'), email=$('email');
   for (const [id,symbol] of [['about','info'],['contact','mail'],['outside','cloud-sun']]) {
     const button=$(id);
-    button.insertAdjacentHTML('afterbegin',icon(symbol,18));
+    if (!button.querySelector('svg')) button.insertAdjacentHTML('afterbegin',icon(symbol,18));
     button.onclick=()=>{
       $('copied').textContent='';
       note.dataset.view=id;
@@ -222,6 +244,11 @@
   $('enter').insertAdjacentHTML('beforeend',icon('arrow-right',17));
   $('copy-email').innerHTML=icon('copy',18);
   $('note-close').onclick=()=>note.close();
+  const reset=$('reset-confirm');
+  $('reset-open').insertAdjacentHTML('afterbegin',icon('rotate-ccw',17));
+  $('reset-open').onclick=()=>reset.showModal();
+  $('reset-cancel').onclick=()=>reset.close();
+  $('reset-accept').onclick=()=>{ if(!window.reader.reset()) $('reset-error').hidden=false };
   note.onclick=e=>{if (e.target===note) note.close()};
   const tip=$('tip'), code=tip.dataset.code;
   if (code) {
@@ -286,14 +313,15 @@
     $('question').hidden=unstarted;
     $('resume').hidden=!last;
     if (last) {
-      $('resume').innerHTML=icon('bookmark',17)+'继续跟随'+last.name+icon('arrow-right',19);
+      $('resume').innerHTML=icon('bookmark',17)+'<span>继续跟随'+last.name+'<small></small></span>'+icon('arrow-right',19);
       $('resume').title='从上次读到的地方继续';
       const person=window.STORY.people.find(p=>p.id===last.id);
       const page=person.pages[last.index];
       const [,i]=last.node.match(/^s(\d+)p(\d+)$/);
       const scene=person.scenes[i]||person.scenes[page.parts[0][0]];
       date.replaceChildren(scene.date,document.createElement('i'),page.place);
-      intro.replaceChildren(last.chapter+' · '+person.chapters[page.chapter].title,document.createElement('br'),last.name);
+      $('resume').querySelector('small').textContent=last.chapter+' · '+person.chapters[page.chapter].title;
+      intro.replaceChildren();
     } else {
       date.innerHTML=opening[0];
       intro.innerHTML=opening[1];

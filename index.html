@@ -40,7 +40,7 @@
     })();
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
-  <link rel="stylesheet" href="home.css?v=bar2">
+  <link rel="stylesheet" href="home.css?v=moon1">
   <link rel="stylesheet" href="reader.css?v=bar1">
   <link rel="stylesheet" href="voices.css?v=20261218h">
   <link rel="stylesheet" href="monitor.css?v=20261218h">
@@ -59,7 +59,7 @@
         <button id="contact" type="button" aria-label="合作联系" aria-haspopup="dialog" aria-controls="note" title="合作联系"><span><i>合作</i>联系</span></button>
       </div>
       <div>
-        <button id="outside" type="button" aria-label="窗外天气" aria-haspopup="dialog" aria-controls="note" title="窗外天气"><span><i>窗外</i>天气</span></button>
+        <button id="outside" type="button" aria-haspopup="dialog" aria-controls="note" title="窗外天气"><span>江澜天气</span></button>
         <button id="sound" type="button" aria-label="环境声"></button>
         <button type="button" class="author-tip" aria-label="赞赏作者" title="赞赏作者" aria-haspopup="dialog" aria-controls="tip" hidden><span>赞赏<i>作者</i></span></button>
       </div>
@@ -90,12 +90,12 @@
     <noscript>请开启 JavaScript 后阅读。</noscript>
   </main>
   <main id="reader" hidden></main>
-  <dialog id="evidence">
-    <button class="evidence-close" type="button" aria-label="放回桌上" title="放回桌上" autofocus></button>
+  <dialog id="evidence" autofocus>
+    <button class="evidence-close" type="button" aria-label="放回桌上" title="放回桌上"></button>
     <div class="evidence-stage"></div>
     <footer aria-live="polite"><button type="button" class="evidence-enter" hidden></button></footer>
   </dialog>
-  <dialog id="inn" aria-labelledby="inn-name">
+  <dialog id="inn" aria-labelledby="inn-name" autofocus>
     <button type="button" id="leave" aria-label="离开旅馆" title="离开旅馆">×</button>
     <h2 id="inn-name">陆海旅馆</h2>
     <button type="button" id="six" aria-label="柜台上的方块六" title="柜台上的方块六">
@@ -104,9 +104,9 @@
     <p aria-live="polite"></p>
     <button type="button" id="enter" hidden>跟浅眼睛走</button>
   </dialog>
-  <dialog id="note" aria-labelledby="note-title">
+  <dialog id="note" aria-labelledby="note-title" autofocus>
     <div class="note-page">
-      <button type="button" id="note-close" aria-label="关闭作品说明" title="关闭" autofocus></button>
+      <button type="button" id="note-close" aria-label="关闭作品说明" title="关闭"></button>
       <h2 id="note-title">作品说明</h2>
       <section class="note-intro">
       <p>《再见，余笙》是「各执一页」的第一个故事。你读到的是试读版，故事还在修订中。</p>
@@ -116,12 +116,13 @@
       <h3>阅读提醒</h3>
       <p>部分章节涉及自伤、疾病与死亡，请酌情阅读。</p>
       <h3>本地记录</h3>
-      <p>本页只在当前浏览器保存一枚自动更新的书签、阅读设置，以及相识、物件和页边笔迹的开启情况。不会保存切换历史。清除网站数据或更换设备后，记录可能丢失。</p>
+      <p>书签、各人物读到的位置、已读章节、解锁进度和阅读设置只保存在当前浏览器里。清除网站数据或更换设备后，记录可能丢失。</p>
+      <button id="reset-open" type="button" aria-haspopup="dialog">重置阅读记录</button>
       </section>
       <section class="note-weather">
       <h3>窗外</h3>
       <p>默认是江澜的天气。选择附近天气时，浏览器会请求定位，仅将取到小数点后一位的经纬度发给 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> 查询天气。本页不保存位置。天气数据按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> 授权，转为画面与环境声。</p>
-      <button id="local-weather" type="button" aria-pressed="false" title="切换附近天气">附近天气</button>
+      <button id="local-weather" type="button" aria-pressed="false" title="切换附近天气">跟随附近天气</button>
       <span id="weather-state" role="status"></span>
       </section>
       <section class="note-contact">
@@ -134,9 +135,20 @@
       </section>
     </div>
   </dialog>
-  <dialog id="tip" aria-labelledby="tip-title" aria-describedby="tip-caption" data-code="景/alipay.png">
+  <dialog id="reset-confirm" class="desk-sheet" aria-labelledby="reset-title" autofocus>
+    <h2 id="reset-title">回到最初？</h2>
+    <p>这会清除本浏览器中《再见，余笙》的所有阅读记录、解锁进度和设置。十张牌都会重新锁上，清除后无法恢复。</p>
+    <p id="reset-error" role="alert" hidden>浏览器未允许清除记录。</p>
+    <footer><button type="button" id="reset-cancel">取消</button><button type="button" id="reset-accept">确认重置</button></footer>
+  </dialog>
+  <dialog id="chapters" class="desk-sheet" aria-labelledby="chapters-title" autofocus>
+    <h2 id="chapters-title"></h2>
+    <button type="button" id="chapters-close" aria-label="关闭目录"></button>
+    <div id="chapter-list"></div>
+  </dialog>
+  <dialog id="tip" aria-labelledby="tip-title" aria-describedby="tip-caption" data-code="景/alipay.png" autofocus>
     <div class="tip-page">
-      <button type="button" id="tip-close" aria-label="关闭赞赏" title="关闭" autofocus></button>
+      <button type="button" id="tip-close" aria-label="关闭赞赏" title="关闭"></button>
       <h2 id="tip-title">赞赏作者</h2>
       <p>谢谢你来过江澜。</p>
       <img id="tip-image" width="688" height="688" alt="《再见，余笙》作者的支付宝收款码">
@@ -147,12 +159,12 @@
   </dialog>
   <script src="story.js?v=20261218j"></script>
   <script src="sound.js?v=20261218j"></script>
-  <script src="icons.js?v=bar1"></script>
+  <script src="icons.js?v=moon1"></script>
   <script src="monitor.js?v=20261218h"></script>
   <script src="contract.js?v=20261218h"></script>
-  <script src="reader.js?v=bar1"></script>
+  <script src="reader.js?v=moon1"></script>
   <script src="desk.js?v=20261218h"></script>
-  <script src="weather.js?v=20261218h"></script>
-  <script src="home.js?v=bar1" onerror="window.deskFailed()"></script>
+  <script src="weather.js?v=moon1"></script>
+  <script src="home.js?v=moon1" onerror="window.deskFailed()"></script>
 </body>
 </html>

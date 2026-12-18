@@ -17,6 +17,9 @@
 body {background:var(--ink); color:var(--paper); font-family:var(--sans); margin:0}
 button {appearance:none; font:inherit; padding:0; color:inherit; background:none; border:0; cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible {outline:2px solid var(--red); outline-offset:3px}
+dialog:focus {outline:none}
+dialog :is(#note-close,#tip-close,#leave,.evidence-close):focus-visible,
+#reader dialog button[data-do=close]:focus-visible {outline:2px solid currentColor;outline-offset:-6px;border-radius:50%}
 button:disabled {cursor:default}
 [hidden] {display:none!important}
 ::selection {color:white; background:#973c2d}
@@ -102,8 +105,11 @@ button:disabled {cursor:default}
   content:"";position:absolute;z-index:1;inset:0 0 auto;height:var(--sill);
   background:linear-gradient(100deg,rgba(7,25,29,.75),rgba(7,25,29,.46) 36%,transparent 75%)}
 #home[data-weather=fog] .panes {opacity:.61}
-#local-weather {min-height:44px;color:#8f4029;margin-right:10px;text-decoration:underline}
-#local-weather[aria-pressed=true] {color:#325d4e}
+#local-weather {min-height:44px;color:#325d4e;gap:10px;margin-right:10px}
+#local-weather:after {content:'';width:34px;height:20px;border-radius:10px;
+  background:radial-gradient(circle at 10px 50%,#fff6de 7px,transparent 8px) #867865}
+#local-weather[aria-pressed=true]:after {background:radial-gradient(circle at 24px 50%,#fff6de 7px,transparent 8px) #275a4b}
+#local-weather:disabled {opacity:.65}
 #weather-state {font-size:14px}
 @media (max-aspect-ratio: 7/5) {
   .sky .lamp {height:60%;left:5%}
@@ -129,7 +135,11 @@ button:disabled {cursor:default}
 .desk-bar i {font-style:normal}
 .desk-bar svg {filter:drop-shadow(0 1px 3px #051312)}
 .desk-bar .author-tip {color:#ffd69e}
-.desk-bar button:hover,.desk-bar button[aria-pressed=true] {color:#ffbd75}
+.desk-bar button:hover,.desk-bar button[aria-pressed=true],.desk-bar #outside[data-source=local] {color:#ffbd75}
+@media(prefers-reduced-motion:no-preference) {
+  #outside[data-source=loading] svg {animation:weather-wait 1s linear infinite}
+  @keyframes weather-wait {to {transform:rotate(360deg)}}
+}
 .desk-bar button:focus-visible {outline-color:#ffd69e}
 .desk-action {position:absolute;z-index:5;bottom:calc(env(safe-area-inset-bottom) + clamp(10px,2.6dvh,32px));left:50%;
   transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;
@@ -138,6 +148,16 @@ button:disabled {cursor:default}
   box-shadow:0 3px #856341,0 7px 14px #140b06aa}
 .desk-action svg {color:#90361f}
 #resume svg:first-child {fill:currentColor}
+#resume {min-height:66px;min-width:228px}
+#resume small {display:block;font:14px/1.35 var(--serif);margin-top:2px;color:#78422a}
+@media(max-width:700px),(max-height:740px){
+  #resume {min-height:58px;min-width:200px}
+  #resume small {font-size:13px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:575px){
+  #resume {min-height:42px;min-width:0}
+  #resume small {display:inline-block;margin:0 0 0 10px;padding-left:10px;border-left:1px solid #ba996b}
+}
 .desk-action:hover {filter:brightness(1.06)}
 .desk-action:focus-visible {outline:2px solid #ffe097;outline-offset:4px}
 .desk-action:active {transform:translate(-50%,2px);box-shadow:0 1px #856341,0 3px 7px #140b0699}
@@ -161,6 +181,18 @@ button:disabled {cursor:default}
 #note button {width:44px;height:44px;display:grid;place-items:center;flex:none}
 #note button:hover {color:#9c3c26}
 #note-close {position:absolute;top:10px;right:10px}
+#note #reset-open {width:auto;display:flex;align-items:center;gap:6px;color:#873421}
+.desk-sheet {width:min(380px,92vw);padding:25px 26px 16px;border:1px solid #a9936e;border-radius:6px;
+  color:#21362f;background:var(--stock);max-height:85dvh;overscroll-behavior:contain;font:16px/1.7 var(--serif)}
+.desk-sheet::backdrop {background:#071311bd}
+.desk-sheet h2 {font:normal 24px var(--brush);margin:0 24px 14px 0}
+.desk-sheet button {min-height:44px;display:flex;justify-content:space-between;align-items:center}
+.desk-sheet button:hover {color:#913623}
+#chapters-close {position:absolute;right:10px;top:12px;width:44px;justify-content:center}
+#chapter-list button {width:100%;border-top:1px solid #b49c76;min-height:52px}
+#reset-confirm footer {display:flex;justify-content:flex-end;gap:24px}
+#reset-confirm footer button {padding-inline:14px}
+#reset-accept {background:#853322;color:#fff4d9;border-radius:3px}
 #note .author-tip,#reader .rd-final .author-tip {
   display:flex;align-items:center;justify-content:center;gap:7px;
   width:max-content;min-height:44px;font:16px var(--serif);color:#873421
@@ -215,7 +247,7 @@ button:disabled {cursor:default}
 #home:not(.dark) #fan [data-id=linyisheng]>*,
 #home:not(.dark) #fan [data-id=linyisheng]:after,
 #home:not(.dark) #preview[data-person=linyisheng] :is(.bio,.obverse)>*,
-#home:not(.dark) #preview[data-person=linyisheng] .pick {visibility:hidden}
+#home:not(.dark) #preview[data-person=linyisheng] .card-actions {visibility:hidden}
 #home:not(.dark) #preview[data-person=linyisheng] :is(.bio,.obverse) {background:var(--stock)}
 #home.dark #preview[data-person=linyisheng] :is(.bio,.obverse),
 #home.dark #fan [data-id=linyisheng] {background:#10302d;color:#a2ffce}
@@ -250,6 +282,10 @@ button:disabled {cursor:default}
   display:flex;align-items:center;justify-content:center;gap:14px;font:18px var(--serif)
 }
 .inspection .pick:hover,#reader button.pick:hover {background:#cc523a}
+.card-actions {display:flex;align-items:center;justify-content:center;gap:10px}
+.card-actions .contents {display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;min-height:44px;
+  color:#ffe8bd;border:1px solid #cbb484;border-radius:2px;background:#13211eeb;font:16px var(--serif)}
+.card-actions .contents:hover {background:#2b4640}
 .cast {position:relative;height:51%;isolation:isolate}
 #inn {text-align:center;color:#ffe4b2;background:#102221;width:min(420px,92%);
   border:1px solid #766444;padding:28px 15px 20px;max-height:92dvh}
@@ -275,6 +311,12 @@ button:disabled {cursor:default}
 #home.deck-loading #fan {visibility:hidden}
 #home:not(.deck-ready) #fan {transform:perspective(1500px) rotateX(36deg)}
 #home.deck-ready #fan {top:0;height:100%}
+#home.deck-ready .still-life,#home.deck-ready [data-prop]>* {visibility:hidden}
+#home.deck-ready button[data-prop] {
+  inset:var(--py) auto auto var(--px);width:var(--pw);height:var(--ph);
+  min-width:44px;min-height:44px;transform:translate(-50%,-50%);filter:none
+}
+#home.deck-ready button[data-prop]:hover {outline:1px solid #fce1a597;outline-offset:4px}
 #fan canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #home.deck-ready #fan button {
   left:0;top:0;opacity:0;transform-origin:0 0;transform:var(--projection);
@@ -371,7 +413,7 @@ button:disabled {cursor:default}
   .opening p {font-size:18px}
   .date {font-size:14px}
   .cast {height:52%}
-  .table {bottom:calc(env(safe-area-inset-bottom) + 38px)}
+  .table {bottom:calc(env(safe-area-inset-bottom) + 48px)}
   #fan {top:0;height:100%}
   #home:not(.deck-ready) #fan {transform:perspective(1800px) rotateX(29deg)}
   #home:not(.deck-ready) #fan button {
@@ -409,6 +451,9 @@ button:disabled {cursor:default}
   .bio p {font-size:15px}
 }
 @media(max-width:380px) {
+  .desk-bar {padding-inline:2%}
+  .desk-bar button {font-size:12px;gap:3px;padding:0}
+  .desk-bar button svg {width:16px}
   .opening h1 {font-size:55px}
   .opening p {font-size:14px}
   .date {font-size:12px}
@@ -471,7 +516,7 @@ button:disabled {cursor:default}
   #preview .bio h3 {display:inline;font-size:22px}
   #preview .bio small {display:inline;margin-left:10px}
   #preview .bio p {font-size:13px;line-height:1.44;margin-top:4px}
-  #preview .pick {min-height:35px;font-size:15px}
+  #preview .pick,#preview .contents {min-height:35px;font-size:15px}
   #preview .obverse img {width:auto;height:74%}
 }
 @media(max-height:400px) and (min-aspect-ratio:1/1) {

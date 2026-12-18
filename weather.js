@@ -12,6 +12,54 @@
   let w, h, tall, light, panes, rain, drops, mist;
   let slot=0, weather="clear", period="night", actual, tower;
   let stage = 2, raf = 0, last = 0, time = 0, visible = true;
+  let redMoon = false, moonPhoto, moon;
+
+  // Clear sky between the painted window posts and the two edges of the tower.
+  function placeMoon(at, box) {
+    const skyBands = [[.318,.523,.31],[.537,.61,.345],[.624,.683,.37],
+      [.75,.809,.41],[.822,.94,.4]];
+    const obstacles = [...home.querySelectorAll('.desk-bar button:not([hidden]),.opening h1,.opening .date')]
+      .map(el => el.getBoundingClientRect());
+    let best, score = -Infinity;
+    for (const [start,end,ceiling] of skyBands) {
+      const left = Math.max(6,at(start)), right = Math.min(w-6,at(end));
+      const bottom = h*ceiling;
+      if (right-left < 16) continue;
+      // Sample only on layout changes. Prefer the right-hand pane when both fit.
+      for (let i=1;i<10;i++) for (let j=1;j<10;j++) {
+        const x=left+(right-left)*i/10, y=bottom*j/10;
+        let r=Math.min(x-left,right-x,y-6,bottom-y,h*.126,88);
+        for (const b of obstacles) {
+          const dx=Math.max(0,b.left-box.left-x,x+box.left-b.right);
+          const dy=Math.max(0,b.top-box.top-y,y+box.top-b.bottom);
+          r=Math.min(r,Math.hypot(dx,dy)-5);
+        }
+        const rank=r-.034*Math.abs(x-w*.79)-.08*Math.abs(y-h*.24);
+        if (r>=7 && rank>score) {best={x,y,r};score=rank}
+      }
+    }
+    return best;
+  }
+
+  function drawMoon() {
+    if (!moon || !moonPhoto.naturalWidth) return;
+    const {x,y,r}=moon;
+    // S3 covers the night of October 23 through the small hours of October 24.
+    const strength=(slot===3 ? .84 : .66)+(stage===2 ? .16 : stage===6 ? .08 : 0);
+    const veil=({fog:.74,storm:.77,rain:.84,snow:.84,cloud:.9,drizzle:.9})[weather]??1;
+    ctx.save();
+    const halo=ctx.createRadialGradient(x,y,r*.88,x,y,r*2.55);
+    halo.addColorStop(0,'#ff9b6ac9');
+    halo.addColorStop(.1,'#ff6b4488');
+    halo.addColorStop(.4,'#d843291e');
+    halo.addColorStop(1,'#be361900');
+    ctx.globalAlpha=strength*(1.24-veil*.58);
+    ctx.fillStyle=halo;
+    ctx.fillRect(x-r*2.55,y-r*2.55,r*5.1,r*5.1);
+    ctx.globalAlpha=strength*veil;
+    ctx.drawImage(moonPhoto,x-r,y-r,r*2,r*2);
+    ctx.restore();
+  }
 
   // A periodic bank of ragged mist, drawn once at low resolution.
   function haze() {
@@ -39,6 +87,8 @@
     if (!box.width || !box.height) return;
     w = box.width;
     tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
+    // On a narrow screen leave a strip of sky to the right of the tower.
+    art.style.left=redMoon && tall ? 'min(var(--anchor),60%)' : '';
     const windowRect = art.getBoundingClientRect();
     h = windowRect.height;
     canvas.style.height = h+'px';
@@ -48,6 +98,7 @@
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     // These positions belong to the full window artwork, including its cropped sides.
     const at = x => windowRect.left-box.left+x*windowRect.width;
+    moon=redMoon ? placeMoon(at,box) : null;
     tower={x:at(3340/5120),scale:windowRect.width/5120};
     light = [[3592,46],[3747,42]].map(([x,y])=>[at(x/5120),y*h/776]);
     panes = new Path2D();
@@ -101,6 +152,7 @@
     ctx.clearRect(0, 0, w, h);
     ctx.save();
     ctx.clip(panes);
+    if (redMoon) drawMoon();
     // The lit floor in the source painting is on a fixed perspective grid.
     ctx.save();
     ctx.translate(tower.x,0);
@@ -214,7 +266,18 @@
   window.addEventListener('resize', sync);
   document.addEventListener('visibilitychange', sync);
   const cityButton=document.getElementById('local-weather');
+  const outside=document.getElementById('outside');
   const message=document.getElementById('weather-state');
+  function sourceIndicator(){
+    const source=cityButton.disabled?'loading':actual?'local':'story';
+    if (outside.dataset.source===source) return;
+    const [symbol,label]={
+      story:['cloud-sun','江澜天气'],local:['locate-fixed','附近天气'],loading:['loader-circle','获取天气']
+    }[source];
+    outside.dataset.source=source;
+    outside.innerHTML=window.icon(symbol,18)+'<span>'+label+'</span>';
+    cityButton.setAttribute('aria-pressed',String(source==='local'));
+  }
   const kinds=['clear','cloud','drizzle','clear','fog','rain','cloud'];
   function refresh(){
     const now=new Date(),hour=now.getHours();
@@ -223,8 +286,8 @@
     if (actual && actual.until<=Date.now()){
       actual=null;
       message.textContent='现在是江澜的天气。';
-      cityButton.setAttribute('aria-pressed','false');
     }
+    sourceIndicator();
     stage=period==='day'||period==='dawn'?10:period==='dusk'?6:2;
     home.dataset.period=period;
     home.dataset.weather=weather;
@@ -242,8 +305,9 @@
     return code>1?'cloud':'clear';
   }
   cityButton.onclick=async()=>{
-    if(actual){actual=null;message.textContent='现在是江澜的天气。';cityButton.setAttribute('aria-pressed','false');refresh();return;}
+    if(actual){actual=null;message.textContent='现在是江澜的天气。';refresh();return;}
     cityButton.disabled=true;
+    sourceIndicator();
     message.textContent='在等窗外的消息……';
     try {
       const {coords}=await new Promise((yes,no)=>navigator.geolocation.getCurrentPosition(yes,no,
@@ -257,7 +321,6 @@
       const code=(await response.json()).current?.weather_code;
       if(!Number.isInteger(code)) throw Error();
       actual={kind:condition(code),until:Date.now()+3600000};
-      cityButton.setAttribute('aria-pressed','true');
       message.textContent='已换成附近的天气，保留一小时。';
     }catch{message.textContent='没能取得当地天气，窗外仍是江澜。';}
     finally{cityButton.disabled=false;refresh();}
@@ -266,6 +329,13 @@
     const person=last && window.STORY.people.find(p=>p.id===last.id);
     const page=person?.pages[last.index];
     slot=page?Number(page.slot.slice(1)):0;
+    redMoon=!!page && person.chapters[page.chapter].title==='红月';
+    if (redMoon && !moonPhoto) {
+      // CC0, Cezar Popescu: https://commons.wikimedia.org/wiki/File:Blue_moon_of_31.08.2012.jpg
+      moonPhoto=new Image();
+      moonPhoto.onload=sync;
+      moonPhoto.src='景/red-moon.webp';
+    }
     window.deskStory?.(person,page,last);
     refresh();
   }};

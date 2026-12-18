@@ -51,6 +51,7 @@
     if (Array.isArray(data?.ink)) data.ink.forEach(c=>{ if (stamps.has(c)) developed.add(c); });
   }
   function save() {
+    if (resetting) return;
     try {
       merge(localStorage.getItem(key));
       const data = JSON.stringify({open:unlocked().sort(),clues:[...seen].sort(),objects:[...objects].filter(found).sort(),ink:[...developed].sort()});
@@ -59,6 +60,7 @@
       localStorage.removeItem('yusheng.reader.v2');
     } catch {} // Storage can be disabled inside an embedded browser.
   }
+  let resetting=false;
   try {
     for (const old of ['yusheng.reader.v2','yusheng.reader.v1']) {
       let runs;
@@ -69,6 +71,11 @@
     save();
   } catch {}
   window.addEventListener('storage', e=>{
+    if ((e.key===key || e.key===null) && e.newValue===null) {
+      resetting=true;
+      location.reload();
+      return;
+    }
     if (e.key===bookmarkKey && root().hidden) { window.showHome(); return; }
     if (e.key!==key || !e.newValue) return;
     merge(e.newValue);
@@ -88,9 +95,10 @@
     if (sheet) { sheet.close(); sheet.remove(); sheet = null; pending = null; root().querySelector(".rd-scroll")?.rescan?.(); }
   }
   const bookmarkKey='yusheng.reader.bookmark';
+  const historyKey='yusheng.reader.progress.';
+  const progress=new Map();
   let last, saveTimer;
-  function bookmark() {
-    try { last=JSON.parse(localStorage.getItem(bookmarkKey)) || last; } catch {}
+  function resolveSpot(last) {
     if (!opened.has(last?.id) || !Number.isInteger(last.index)) return;
     if (!/^s\d+p\d+$/.test(last.node) || !Number.isFinite(last.rel)) return;
     const [,s,oldLine]=last.node.match(/^s(\d+)p(\d+)$/).map(Number);
@@ -101,8 +109,55 @@
     if (last.index<0) return;
     return {...last,name:people[last.id].name,chapter:chapterLabel(people[last.id].pages[last.index].chapter)};
   }
+  function bookmark() {
+    try { last=JSON.parse(localStorage.getItem(bookmarkKey)) || last; } catch {}
+    return resolveSpot(last);
+  }
+  function historyFor(pid) {
+    let record=progress.get(pid);
+    try { record=JSON.parse(localStorage.getItem(historyKey+pid)) || record; } catch {}
+    const chapters=Array.isArray(record?.chapters)?[...record.chapters]:[];
+    const spot=record?.spot?.id===pid ? resolveSpot(record.spot) : null;
+    if (spot) chapters.push(people[pid].pages[spot.index].chapter);
+    return {spot,chapters:[...new Set(chapters)].filter(i=>Number.isInteger(i) && people[pid].chapters[i]).sort((a,b)=>a-b)};
+  }
+  function saveProgress(b) {
+    const {chapters}=historyFor(b.id);
+    const chapter=people[b.id].pages[b.index].chapter;
+    if (!chapters.includes(chapter)) chapters.push(chapter);
+    const record={spot:b,chapters};
+    progress.set(b.id,record);
+    try { localStorage.setItem(historyKey+b.id,JSON.stringify(record)); } catch {}
+  }
+  const previous=bookmark();
+  if (previous) saveProgress(previous);
+  function readChapters(pid) {
+    if (!opened.has(pid)) return [];
+    return historyFor(pid).chapters.map(i=>({i,label:chapterLabel(i)+' · '+people[pid].chapters[i].title}));
+  }
+  function restartChapter(pid,i) {
+    if (!opened.has(pid) || !historyFor(pid).chapters.includes(i)) return;
+    const n=people[pid].pages.findIndex(p=>p.chapter===i);
+    if(n>=0) window.beforeReading(pid,()=>{trail.length=0; render(pid,n)});
+  }
+  function reset() {
+    resetting=true;
+    clearTimeout(saveTimer);
+    try {
+      for(const k of Object.keys(localStorage)) {
+        if(k.startsWith('yusheng.reader.') && k!==key) localStorage.removeItem(k);
+      }
+      localStorage.removeItem(key);
+    } catch {
+      resetting=false;
+      return false;
+    }
+    location.reload();
+    return true;
+  }
   function remember() {
     clearTimeout(saveTimer);
+    if (resetting) return;
     const scroller=root()?.querySelector('.rd-scroll');
     if (!scroller || !scroller.clientHeight) return;
     const rows=scroller.querySelectorAll('p[id]');
@@ -116,10 +171,11 @@
     const row=rows[lo], box=row.getBoundingClientRect();
     last={id,index,edition:2,node:row.id,rel:Math.min(0,(box.top-top)/box.height),
       first:scroller.scrollTop<=1, end:scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-1};
+    saveProgress(last);
     try { localStorage.setItem(bookmarkKey,JSON.stringify(last)); } catch {}
   }
-  function resume() {
-    const b=bookmark();
+  function resume(pid) {
+    const b=pid ? historyFor(pid).spot : bookmark();
     if (!b) return;
     window.beforeReading(b.id,()=>{
       trail.length=0;
@@ -462,6 +518,7 @@
   function openSheet(title, body) {
     dismiss();
     sheet = document.createElement('dialog');
+    sheet.autofocus=true;
     sheet.className = 'rd-sheet';
     sheet.setAttribute('aria-label',title);
     sheet.innerHTML = `<div class="rd-title"><h2>${title}</h2>${tool('x','关闭','close')}</div>${body}`;
@@ -538,5 +595,5 @@
       navigate(e.key==='ArrowLeft'?'prev':'next');
     }
   });
-  window.reader = {start,unlocked,bookmark,resume,visit,shadow,found,examine,missing:()=>clues.find(c=>!seen.has(c))};
+  window.reader = {start,unlocked,bookmark,resume,readChapters,restartChapter,reset,visit,shadow,found,examine,missing:()=>clues.find(c=>!seen.has(c))};
 })();
