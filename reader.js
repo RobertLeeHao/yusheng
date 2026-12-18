@@ -201,9 +201,11 @@
       if (rows[m].getBoundingClientRect().bottom<=top+1) lo=m+1;
       else hi=m;
     }
-    const row=rows[lo], box=row.getBoundingClientRect();
+    const narrated=window.narrator?.current();
+    const row=narrated?.isConnected ? narrated:rows[lo], box=row.getBoundingClientRect();
     last={id,index,edition,node:row.id,rel:Math.min(0,(box.top-top)/box.height),
-      first:scroller.scrollTop<=1, end:scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-1};
+      first:narrated?row===rows[0]:scroller.scrollTop<=1,
+      end:!narrated && scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-1};
     saveProgress(last);
     try { localStorage.setItem(bookmarkKey,JSON.stringify(last)); } catch {}
   }
@@ -346,6 +348,7 @@
   }
   function home() {
     remember();
+    window.narrator?.stop();
     dismiss();
     stopWatching();
     trail.length=0;
@@ -399,6 +402,7 @@
     }
   }
   function render(page, n, spot) {
+    window.narrator?.stop();
     dismiss();
     stopWatching();
     id=page;
@@ -437,7 +441,15 @@
         ${atEnd ? '<div class="rd-final">终</div>' : ''}
       </article></div>
       <div class="rd-nav">
+        <div class="rd-tts-error" role="status"></div>
         ${n ? tool('chevron-left','上一页','prev','上一页') : ''}
+        <div class="rd-listen">
+          ${tool('headphones','听书','listen','<span>听书</span>')}
+          <div class="rd-playbar" hidden>
+            <button data-do="speed" type="button" title="切换语速" aria-label="切换语速">1×</button>
+            ${tool('square','停止朗读','stop')}
+          </div>
+        </div>
         <span class="rd-voice" aria-label="本章第 ${pageNumber} 页，共 ${chapterPages.length} 页">${pageNumber} / ${chapterPages.length}</span>
         <button class="rd-action" data-do="${atEnd ? prev?'return':'finish' : 'next'}">${atEnd ? prev?'回到'+people[prev.id].name:'合上书' : next.chapter===pageData.chapter?'下一页':'下一章'}${icon('arrow-right',17)}</button>
       </div>
@@ -645,7 +657,27 @@
     sheet.scrollTop=top;
     sheet.querySelector('[data-do="'+action+'"]').focus({preventScroll:true});
   }
+  function listen(first=false) {
+    if(!window.narrator){
+      root().querySelector('.rd-tts-error').textContent='朗读组件未载入，请刷新后再试。';
+      return;
+    }
+    const owner=id, n=index;
+    window.narrator.start(()=>{
+      if (owner!==id || n!==index || root().hidden || !people[id].pages[n+1])return;
+      render(id,n+1);
+      listen(true);
+    },row=>{
+      if(owner!==id || n!==index)return;
+      for(const el of row.querySelectorAll('[data-witness]'))notice(doors[id][el.dataset.witness]);
+      for(const el of row.querySelectorAll('[data-expose]'))develop(el.dataset.expose);
+    },first,id);
+  }
   function navigate(action, el) {
+    if (action==='listen') return listen();
+    if (action==='speed') return window.narrator?.speed();
+    if (action==='stop') return window.narrator?.stop();
+    if (['settings','meet','turned'].includes(action))window.narrator?.pause();
     if (action==='close') return dismiss();
     if (action==='again' || action==='home') return home();
     if (action==='settings') return settings();
