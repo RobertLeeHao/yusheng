@@ -158,7 +158,16 @@ button:disabled {cursor:default}
 .desk-action:hover {filter:brightness(1.06)}
 .desk-action:focus-visible {outline:2px solid #ffe097;outline-offset:4px}
 .desk-action:active {transform:translate(-50%,2px);box-shadow:0 1px #856341,0 3px 7px #140b0699}
-.bookmarked:not(.hinting) #question,.inspecting #resume,.hinting #resume {display:none}
+.bookmarked #question,.inspecting #resume {display:none}
+#card-notice {position:absolute;left:50%;top:0;transform:translate(-50%,-50%);z-index:5;
+  display:flex;align-items:center;justify-content:center;gap:3px 7px;flex-wrap:wrap;
+  width:max-content;max-width:90%;pointer-events:none;text-align:center;font:16px/1.5 var(--serif);color:#f5d9a2}
+#card-notice:not(:empty) {padding:8px 17px;background:#0c211ff5;border:1px solid #a88c5d;
+  box-shadow:0 4px 15px #060d0b55;border-radius:4px}
+#card-notice small {flex-basis:100%;font:14px/1.5 var(--serif);color:#f4e6cc;text-wrap:balance}
+.ink-hint {margin:0;font:16px/1.55 var(--serif);color:#ffedc8;text-align:center}
+#preview .ink-hint {min-height:44px;display:flex;align-items:center;text-shadow:0 1px 3px #000,0 0 8px #000}
+#reader .rd-sheet .ink-hint {margin-top:12px}
 @media(max-width:700px),(max-height:740px){.desk-action {font-size:17px;min-height:46px;min-width:172px;gap:9px;padding:0 19px}}
 @media(min-aspect-ratio:1/1) and (max-height:575px){.desk-action {font-size:15px;min-height:42px;bottom:calc(env(safe-area-inset-bottom) + 6px)}}
 #note[data-view=outside] :is(.note-intro,.note-contact,h3),

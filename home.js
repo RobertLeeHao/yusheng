@@ -33,7 +33,7 @@
     lamp.setAttribute('aria-pressed',String(on));
     lamp.title=on?'关灯':'开灯';
     $('home').classList.toggle('dark',!on);
-    $('home').classList.remove('hinting');
+    clearNotice();
     window.ambience?.switchLamp();
     window.tabletop?.relight();
     updateInk();
@@ -48,9 +48,14 @@
   function updateInk(){
     const card=fan.querySelector('[data-id=linyisheng]');
     if (card) card.setAttribute('aria-label',lit()?'空白牌':'林医生');
-    if(preview.dataset.person!=='linyisheng' || preview.hidden) return;
-    preview.querySelector('.bio').setAttribute('aria-label',lit()?'空白牌':'林医生');
-    preview.querySelector('.pick').disabled=lit();
+    if(preview.hidden) return;
+    const blank=preview.dataset.person==='linyisheng' && lit();
+    const hint=preview.querySelector('.ink-hint');
+    hint.hidden=!blank;
+    hint.textContent=blank?window.reader.inkHint:'';
+    preview.querySelector('.card-actions').hidden=blank;
+    preview.querySelector('.pick').disabled=blank;
+    preview.querySelector('.bio').setAttribute('aria-hidden',String(blank));
   }
   const cast = document.querySelector('.cast');
   const date=document.querySelector('.opening .date'), intro=document.querySelector('.opening p');
@@ -84,9 +89,22 @@
   };
   const echoes = {card:'余笙在医院走廊接过一张卡。',call:'林医生还记得那通电话。',
     key:'谁从旅馆老板手里接过钥匙？',cup:'夏乔在码头跟谁打了个照面？'};
-  const prompt = $('question').textContent;
+  const notice=$('card-notice');
   let hintTimer;
-  $('question').setAttribute('aria-live','polite');
+  function clearNotice(){
+    clearTimeout(hintTimer);
+    notice.replaceChildren();
+  }
+  function lockedCard(hint){
+    notice.innerHTML=icon('lock-keyhole',15)+'<span>暂未解锁</span>';
+    if(hint){
+      const line=document.createElement('small');
+      line.textContent=hint;
+      notice.append(line);
+    }
+    if(!still.matches)notice.animate([{opacity:0,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:155});
+    hintTimer=setTimeout(clearNotice,hint?3400:1900);
+  }
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const art = id => `<img src="景/${id}.svg" alt="" draggable="false">`;
   const face = id => `${art(id)}<b>${people[id]}</b>`;
@@ -133,7 +151,7 @@
       target.innerHTML = `<div class="turn"><div class="pivot">
         <div class="obverse ${side}" aria-hidden="true">${face(id)}</div>
         <div class="bio"></div>
-      </div></div><div class="card-actions"><button class="contents" hidden aria-haspopup="dialog">${icon('list',18)}选章节</button><button class="pick"></button></div>`;
+      </div></div><p class="ink-hint" hidden></p><div class="card-actions"><button class="contents" hidden aria-haspopup="dialog">${icon('list',18)}选章节</button><button class="pick"></button></div>`;
       target.hidden = false;
       if (target===preview) {
         $('home').classList.add('inspecting');
@@ -145,12 +163,12 @@
     bio.removeAttribute('aria-label');
     bio.innerHTML = `<h3>${people[id]}</h3><small>${role}</small><p>${line}</p>`;
     const contents=target.querySelector('.contents');
-    const read=target===preview && window.reader.readChapters(id).length>0;
-    contents.hidden=!read;
+    const chapter=target===preview && window.reader.resumeChapter(id);
+    contents.hidden=target!==preview || !window.reader.readChapters(id).length;
     contents.onclick=()=>listChapters(id);
-    pick.innerHTML = (read?'继续读':'选择'+people[id])+icon('arrow-right',18);
+    pick.innerHTML = (chapter?'继续读'+chapter:'从第一章读起')+icon('arrow-right',18);
     pick.disabled=false;
-    pick.onclick = () => read ? window.reader.resume(id) : choose(id);
+    pick.onclick = () => chapter ? window.reader.resume(id) : choose(id);
     updateInk();
     card.parentNode.querySelectorAll('.playing').forEach(b=>b.setAttribute('aria-pressed',String(b===card)));
     if (!still.matches) {
@@ -184,8 +202,7 @@
         <span>${icon('lock-keyhole',21)}</span></button>`;
       fan.insertAdjacentHTML('beforeend',id ? window.playingCard(id,'inspect') : locked);
       const card = fan.lastElementChild;
-      if (unstarted) card.disabled=true;
-      else if (!id) card.dataset.hiddenId=order[i];
+      if (!unstarted && !id) card.dataset.hiddenId=order[i];
       card.classList.add(side===1?'right':'left');
       card.style.setProperty('--a',(side*(9+layer*8.4))+'deg');
       card.style.setProperty('--n',layer);
@@ -194,7 +211,7 @@
       card.style.setProperty('--row',layer ? (layer-1)%2 : i);
       card.style.zIndex=10-i;
     }
-    $('question').textContent=prompt;
+    clearNotice();
     updateInk();
     window.tabletop?.deal();
     if (!$('deck-source')) {
@@ -207,18 +224,14 @@
   fan.onclick = e => {
     const card=e.target.closest('button');
     if (!card || card.disabled) return;
+    clearNotice();
     if (!card.dataset.id) {
       closePreview();
+      if(!card.dataset.hiddenId)return lockedCard();
       if (window.reader.found(card.dataset.hiddenId)) return window.reader.examine(card.dataset.hiddenId);
       if (card.dataset.hiddenId==='qianyan' && !window.reader.missing()) return window.reader.visit();
-      $('question').textContent = hints[card.dataset.hiddenId] || echoes[window.reader.missing()];
-      $('home').classList.add('hinting');
-      clearTimeout(hintTimer);
-      hintTimer=setTimeout(()=>$('home').classList.remove('hinting'),3600);
-      return;
+      return lockedCard(hints[card.dataset.hiddenId] || echoes[window.reader.missing()]);
     }
-    $('home').classList.remove('hinting');
-    $('question').textContent=prompt;
     if (card.getAttribute('aria-pressed')==='true') return closePreview();
     window.showCard(card,preview,window.reader.start);
   };
@@ -328,7 +341,6 @@
       date.innerHTML=opening[0];
       intro.innerHTML=opening[1];
     }
-    $('home').classList.remove('hinting');
     $('home').classList.toggle('bookmarked',!!last);
     deal(unstarted?[]:open,unstarted);
     window.weather?.story(last);

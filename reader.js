@@ -142,6 +142,9 @@
     if (!opened.has(pid)) return [];
     return historyFor(pid).chapters.map(i=>({i,label:chapterLabel(i)+' · '+people[pid].chapters[i].title}));
   }
+  function resumeChapter(pid) {
+    return opened.has(pid) ? historyFor(pid).spot?.chapter : undefined;
+  }
   function restartChapter(pid,i) {
     if (!opened.has(pid) || !historyFor(pid).chapters.includes(i)) return;
     const n=people[pid].pages.findIndex(p=>p.chapter===i);
@@ -455,9 +458,9 @@
       });
     });
   }
+  const inkHint='光太亮，牌上的字还看不清。';
   function shadow(off,go) {
-    openSheet('','<div class="rd-desk"><button type="button" class="rd-lamp" title="关灯" aria-label="关灯"><img src="景/banker.webp" alt=""></button><div class="rd-blank" role="img" aria-label="空白牌"></div></div>');
-    sheet.setAttribute('aria-label','空白牌');
+    openSheet('空白牌','<div class="rd-desk"><button type="button" class="rd-lamp" title="关灯" aria-label="关灯"><img src="景/banker.webp" alt=""></button><div class="rd-blank" role="img" aria-label="空白牌"></div></div><p class="ink-hint">'+inkHint+'</p>');
     sheet.querySelector('.rd-lamp').onclick=()=>{off();dismiss();go();sheet.classList.add('rd-lit')};
   }
   function choices(d,el){
@@ -602,5 +605,5 @@
       navigate(e.key==='ArrowLeft'?'prev':'next');
     }
   });
-  window.reader = {start,unlocked,bookmark,resume,readChapters,restartChapter,reset,visit,shadow,found,examine,missing:()=>clues.find(c=>!seen.has(c))};
+  window.reader = {start,unlocked,bookmark,resume,resumeChapter,readChapters,restartChapter,reset,visit,shadow,inkHint,found,examine,missing:()=>clues.find(c=>!seen.has(c))};
 })();
