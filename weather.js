@@ -17,7 +17,7 @@
   // Clear sky between the painted window posts and the two edges of the tower.
   function placeMoon(at, box) {
     const skyBands = [[.318,.523,.31],[.537,.61,.345],[.624,.683,.37],
-      [.75,.809,.41],[.822,.94,.4]];
+      [.75,.809,.36],[.75,.778,.51],[.822,.94,.4]];
     const obstacles = [...home.querySelectorAll('.desk-bar button:not([hidden]),.opening h1,.opening .date')]
       .map(el => el.getBoundingClientRect());
     let best, score = -Infinity;

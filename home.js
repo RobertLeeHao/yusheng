@@ -198,7 +198,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=objects1';
+      script.src='deck.js?v=objects2';
       document.body.append(script);
     }
   }
