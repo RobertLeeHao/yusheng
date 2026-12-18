@@ -9,6 +9,37 @@
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   sky.appendChild(canvas);
   const ctx = canvas.getContext('2d');
+  let layers;
+  // Retain the original painted window while the independent layers load.
+  async function splitWindow(){
+    function plane(name){
+      const el=document.createElement('div'),image=new Image(),overlay=document.createElement('canvas');
+      el.className='view-plane';
+      image.className='panes';
+      image.alt='';
+      image.src='景/'+name+'.webp';
+      overlay.style.cssText='position:absolute;inset:0';
+      el.append(image,overlay);
+      return {el,image,overlay,ink:overlay.getContext('2d')};
+    }
+    const city=plane('city'),north=plane('tower');
+    await Promise.all([city.image.decode(),north.image.decode()]);
+    canvas.before(city.el,north.el);
+    canvas.className='weather-glass';
+    layers={city,north};
+    sky.classList.add('layered');
+    sync();
+    return [city.el,north.el,canvas];
+  }
+  function mergeWindow(){
+    if(!layers)return;
+    layers.city.el.remove();
+    layers.north.el.remove();
+    canvas.style.transform='';
+    sky.classList.remove('layered');
+    layers=null;
+    sync();
+  }
   let w, h, tall, light, panes, rain, drops, mist;
   let slot=0, weather="clear", period="night", actual, tower;
   let stage = 2, raf = 0, last = 0, time = 0, visible = true;
@@ -41,7 +72,7 @@
     return best;
   }
 
-  function drawMoon() {
+  function drawMoon(ctx) {
     if (!moon || !moonPhoto.naturalWidth) return;
     const {x,y,r}=moon;
     // S3 covers the night of October 23 through the small hours of October 24.
@@ -100,7 +131,25 @@
     const at = x => windowRect.left-box.left+x*windowRect.width;
     moon=redMoon ? placeMoon(at,box) : null;
     tower={x:at(3340/5120),scale:windowRect.width/5120};
-    light = [[3592,46],[3747,42]].map(([x,y])=>[at(x/5120),y*h/776]);
+    light = [[3592,51],[3747,43]].map(([x,y])=>[at(x/5120),y*h/776]);
+    if(layers){
+      const scale=tower.scale;
+      function fit({image,overlay,ink},x,width){
+        Object.assign(image.style,{left:at(x/5120)+'px',top:-64*scale+'px',
+          width:width*scale+'px',height:904*scale+'px'});
+        const start=x ? at(x/5120) : 0;
+        const span=x ? width*scale : w;
+        overlay.style.left=start+'px';
+        overlay.style.width=span+'px';
+        overlay.style.height=h+'px';
+        overlay.width=Math.round(span*dpr);overlay.height=canvas.height;
+        ink.setTransform(overlay.width/span,0,0,overlay.height/h,0,0);
+        ink.translate(-start,0);
+      }
+      fit(layers.city,0,5120);
+      fit(layers.north,3420,480);
+      if(redMoon)drawMoon(layers.city.ink);
+    }
     panes = new Path2D();
     let edge=0;
     for (const post of [.12,.31,.53,.6175,.815,.95,1.005]) {
@@ -147,12 +196,7 @@
     }
   }
 
-  function draw(dt) {
-    const dawn = period==='day'||period==='dawn';
-    ctx.clearRect(0, 0, w, h);
-    ctx.save();
-    ctx.clip(panes);
-    if (redMoon) drawMoon();
+  function drawTower(ctx,dawn){
     // The lit floor in the source painting is on a fixed perspective grid.
     ctx.save();
     ctx.translate(tower.x,0);
@@ -176,6 +220,33 @@
       }
     }
     ctx.restore();
+    ctx.save();
+    light.forEach(([x,y],i) => {
+      const pulse = (.5+.5*Math.cos(time*2.4+i*.45))**3;
+      ctx.globalAlpha = (dawn ? .14 : .86) * pulse;
+      ctx.fillStyle = '#ffd4a7';
+      ctx.shadowColor = '#ff472a';
+      ctx.shadowBlur = 9;
+      ctx.beginPath();
+      ctx.arc(x,y,Math.max(1.25, Math.min(3, w/(tall ? 225 : 580))),0,2*Math.PI);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function draw(dt) {
+    const dawn = period==='day'||period==='dawn';
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    if(layers){
+      const ink=layers.north.ink;
+      ink.clearRect(tower.x,0,580*tower.scale,h);
+      drawTower(ink,dawn);
+    }else{
+      ctx.clip(panes);
+      if(redMoon)drawMoon(ctx);
+      drawTower(ctx,dawn);
+    }
     for (let i = 0; i < 2; i++) {
       const span = Math.max(510,w*(.71+.17*i));
       const offset = (time * (8+6*i)) % span;
@@ -199,19 +270,6 @@
       ctx.lineTo(x,y+h*.06);
       ctx.fill();
     }
-    ctx.save();
-    light.forEach(([x,y],i) => {
-      const pulse = (.5+.5*Math.cos(time*2.4+i*.45))**3;
-      ctx.globalAlpha = (dawn ? .14 : .86) * pulse;
-      ctx.fillStyle = '#ffd4a7';
-      ctx.shadowColor = '#ff472a';
-      ctx.shadowBlur = 9;
-      ctx.beginPath();
-      ctx.arc(x,y,Math.max(1.25, Math.min(3, w/(tall ? 225 : 580))),0,2*Math.PI);
-      ctx.fill();
-    });
-    ctx.restore();
-
     const wind = .34+.09*Math.sin(time*.61)+.05*Math.cos(time*1.13);
     const amount=({rain:1,drizzle:.31,storm:1,snow:.45})[weather]||0;
     ctx.strokeStyle = dawn ? '#ffeabf' : stage === 6 ? '#ffd5bd' : '#c5edf0';
@@ -325,7 +383,7 @@
     }catch{message.textContent='没能取得当地天气，窗外仍是江澜。';}
     finally{cityButton.disabled=false;refresh();}
   };
-  window.weather={story(last){
+  window.weather={splitWindow,mergeWindow,story(last){
     const person=last && window.STORY.people.find(p=>p.id===last.id);
     const page=person?.pages[last.index];
     slot=page?Number(page.slot.slice(1)):0;

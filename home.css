@@ -187,8 +187,11 @@ button:disabled {cursor:default}
 .desk-sheet button:hover {color:#913623}
 #chapters-close {position:absolute;right:10px;top:12px;width:44px;justify-content:center}
 #chapter-list button {width:100%;border-top:1px solid #b49c76;min-height:52px}
-#reset-confirm footer {display:flex;justify-content:flex-end;gap:24px}
-#reset-confirm footer button {padding-inline:14px}
+#tilt-permission {width:min(345px,90vw)}
+#tilt-permission p {margin:0 0 12px}
+#tilt-allow {background:#204c42;color:#fff4d9;border-radius:3px;min-width:85px;justify-content:center}
+:is(#reset-confirm,#tilt-permission) footer {display:flex;justify-content:flex-end;gap:14px}
+:is(#reset-confirm,#tilt-permission) footer button {padding-inline:14px}
 #reset-accept {background:#853322;color:#fff4d9;border-radius:3px}
 #note .author-tip,#reader .rd-final .author-tip {
   display:flex;align-items:center;justify-content:center;gap:7px;
@@ -312,7 +315,11 @@ button:disabled {cursor:default}
 #home.deck-loading #fan {visibility:hidden}
 #home:not(.deck-ready) #fan {transform:perspective(1500px) rotateX(36deg)}
 #home.deck-ready #fan {top:0;height:100%}
-#home.deck-ready .sky {transform:translateX(var(--look,0px)) scaleX(1.014)}
+.sky .view-plane {position:absolute;inset:0;transform-origin:0 0;pointer-events:none}
+.sky:not(.layered) .view-plane {display:none}
+.sky.layered>.panes {visibility:hidden}
+.sky .view-plane .panes {transform:none}
+.sky .weather-glass {transform-origin:0 0}
 @media (prefers-reduced-motion:no-preference) and (min-height:520px) {
   #home.deck-ready:not(.inspecting) {touch-action:pinch-zoom}
 }

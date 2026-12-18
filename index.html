@@ -35,12 +35,15 @@
         clearTimeout(slow);
         cover.style.opacity='0';
         cover.style.pointerEvents='none';
-        setTimeout(()=>cover.remove(),240);
+        setTimeout(()=>{
+          cover.remove();
+          window.dispatchEvent(new Event('deskready'));
+        },240);
       };
     })();
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
-  <link rel="stylesheet" href="home.css?v=tilt4">
+  <link rel="stylesheet" href="home.css?v=window5">
   <link rel="stylesheet" href="reader.css?v=bar1">
   <link rel="stylesheet" href="voices.css?v=20261218h">
   <link rel="stylesheet" href="monitor.css?v=20261218h">
@@ -102,6 +105,14 @@
     </button>
     <p aria-live="polite"></p>
     <button type="button" id="enter" hidden>跟浅眼睛走</button>
+  </dialog>
+  <dialog id="tilt-permission" class="desk-sheet" aria-labelledby="tilt-title" aria-describedby="tilt-privacy">
+    <h2 id="tilt-title">让视角跟随手机？</h2>
+    <p id="tilt-privacy">仅在书桌前使用手机的方向数据，不保存，也不上传。</p>
+    <footer>
+      <button id="tilt-skip" type="button">暂不开启</button>
+      <button id="tilt-allow" type="button">开启</button>
+    </footer>
   </dialog>
   <dialog id="note" aria-labelledby="note-title" autofocus>
     <div class="note-page">
@@ -167,7 +178,7 @@
   <script src="contract.js?v=20261218h"></script>
   <script src="reader.js?v=tilt4"></script>
   <script src="desk.js?v=tilt4"></script>
-  <script src="weather.js?v=moon2"></script>
-  <script src="home.js?v=tilt4" onerror="window.deskFailed()"></script>
+  <script src="weather.js?v=window5"></script>
+  <script src="home.js?v=window5" onerror="window.deskFailed()"></script>
 </body>
 </html>
