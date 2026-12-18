@@ -50,7 +50,7 @@
     preview.querySelector('.bio').setAttribute('aria-label',lit()?'空白牌':'林医生');
     preview.querySelector('.pick').disabled=lit();
   }
-  const first = document.querySelector('.prologue'), cast = document.querySelector('.cast');
+  const cast = document.querySelector('.cast');
   const date=document.querySelector('.opening .date'), intro=document.querySelector('.opening p');
   const opening=[date.innerHTML,intro.innerHTML];
   $('begin').insertAdjacentHTML('beforeend',icon('arrow-right',20));
@@ -149,7 +149,7 @@
     preview.replaceChildren();
     fan.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
   }
-  function deal(open) {
+  function deal(open,unstarted) {
     fan.replaceChildren();
     const order=[...open,...Object.keys(people).filter(id=>!open.includes(id))];
     for (let i=0; i<10; i++) {
@@ -160,7 +160,8 @@
         <span>${icon('lock-keyhole',21)}</span></button>`;
       fan.insertAdjacentHTML('beforeend',id ? window.playingCard(id,'inspect') : locked);
       const card = fan.lastElementChild;
-      if (!id) card.dataset.hiddenId=order[i];
+      if (unstarted) card.disabled=true;
+      else if (!id) card.dataset.hiddenId=order[i];
       card.classList.add(side===1?'right':'left');
       card.style.setProperty('--a',(side*(9+layer*8.4))+'deg');
       card.style.setProperty('--n',layer);
@@ -181,7 +182,7 @@
   }
   fan.onclick = e => {
     const card=e.target.closest('button');
-    if (!card) return;
+    if (!card || card.disabled) return;
     if (!card.dataset.id) {
       closePreview();
       if (window.reader.found(card.dataset.hiddenId)) return window.reader.examine(card.dataset.hiddenId);
@@ -204,24 +205,32 @@
     if (!e.target.closest('button,#preview')) closePreview();
   });
   const note=$('note'), email=$('email');
-  $('about').insertAdjacentHTML('afterbegin',icon('info',19));
+  for (const [id,symbol] of [['about','info'],['contact','mail'],['outside','cloud-sun']]) {
+    const button=$(id);
+    button.insertAdjacentHTML('afterbegin',icon(symbol,18));
+    button.onclick=()=>{
+      $('copied').textContent='';
+      note.dataset.view=id;
+      $('note-title').textContent=button.title;
+      $('note-close').setAttribute('aria-label','关闭'+button.title);
+      note.showModal();
+      note.scrollTop=0;
+    };
+  }
   $('note-close').innerHTML=icon('x',20);
   $('leave').innerHTML=icon('x',20);
   $('enter').insertAdjacentHTML('beforeend',icon('arrow-right',17));
   $('copy-email').innerHTML=icon('copy',18);
-  $('about').onclick=()=>{
-    $('copied').textContent='';
-    note.showModal();
-    note.scrollTop=0;
-  };
   $('note-close').onclick=()=>note.close();
   note.onclick=e=>{if (e.target===note) note.close()};
   const tip=$('tip'), code=tip.dataset.code;
   if (code) {
-    const link=note.querySelector('.author-tip'), image=$('tip-image');
+    const image=$('tip-image');
     const download=$('tip-save'), retry=$('tip-retry');
-    link.insertAdjacentHTML('afterbegin',icon('heart',17));
-    link.hidden=false;
+    document.querySelectorAll('.author-tip').forEach(link=>{
+      link.insertAdjacentHTML('afterbegin',icon('heart',17));
+      link.hidden=false;
+    });
     $('tip-close').innerHTML=icon('x');
     $('tip-close').onclick=()=>tip.close();
     tip.onclick=e=>{ if(e.target===tip) tip.close(); };
@@ -256,7 +265,7 @@
   function updateSound() {
     if (!window.ambience) { $('sound').hidden=true; return; }
     const on = window.ambience.on;
-    $('sound').innerHTML = icon(on ? 'volume-2' : 'volume-x') + '<span>环境声</span>';
+    $('sound').innerHTML = icon(on ? 'volume-2' : 'volume-x',18) + '<span>环境声</span>';
     $('sound').setAttribute('aria-pressed', String(on));
     $('sound').title = on ? '关闭环境声' : '开启环境声';
   }
@@ -271,12 +280,14 @@
     closePreview();
     const open=window.reader.unlocked();
     const last=window.reader.bookmark();
+    const unstarted=!last && open.length===1;
+    $('begin').hidden=!unstarted;
+    cast.setAttribute('aria-label',unstarted?'十张未解锁的人物牌':'人物牌');
+    $('question').hidden=unstarted;
     $('resume').hidden=!last;
     if (last) {
-      $('resume').innerHTML=icon('bookmark',17)+'继续跟随'+last.name;
+      $('resume').innerHTML=icon('bookmark',17)+'继续跟随'+last.name+icon('arrow-right',19);
       $('resume').title='从上次读到的地方继续';
-    }
-    if (last && open.length>1) {
       const person=window.STORY.people.find(p=>p.id===last.id);
       const page=person.pages[last.index];
       const [,i]=last.node.match(/^s(\d+)p(\d+)$/);
@@ -289,9 +300,7 @@
     }
     $('home').classList.remove('hinting');
     $('home').classList.toggle('bookmarked',!!last);
-    first.hidden=open.length>1;
-    cast.hidden=!first.hidden;
-    if (first.hidden) deal(open);
+    deal(unstarted?[]:open,unstarted);
     window.weather?.story(last);
     for (const button of document.querySelectorAll('[data-prop]')) {
       const target=button.dataset.prop;

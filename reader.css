@@ -28,6 +28,29 @@
 #reader .rd-head {display:flex;align-items:center;justify-content:space-between;padding:8px 5%;border-bottom:1px solid var(--rd-line)}
 #reader .rd-head>.rd-tool {gap:14px;font:20px var(--brush);color:var(--rd-ink)}
 #reader .rd-tools {display:flex;align-items:center;gap:6px}
+#reader .rd-current {min-width:0;display:flex;align-items:baseline;justify-content:center;gap:10px;
+  font:15px/1.5 var(--serif);white-space:nowrap;overflow:hidden}
+#reader .rd-current-title {text-overflow:ellipsis;overflow:hidden;color:var(--rd-soft)}
+#reader .rd-head .rd-current .rd-medium {flex:none;margin:0;padding-left:12px;border-left:1px solid var(--rd-line)}
+#reader .rd-head .author-tip {font:15px var(--serif)}
+#reader .author-tip i {font-style:normal}
+#reader .rd-tools,#reader .rd-head>.rd-tool {flex:none}
+#reader .rd-head {gap:8px}
+#reader .rd-voice {font-variant-numeric:tabular-nums}
+@media(max-width:850px) {
+  #reader .rd-head .rd-current .rd-medium,#reader .rd-head .author-tip i {display:none}
+}
+@media(max-width:620px) {
+  #reader .rd-head .author-tip span,#reader .rd-current-title {display:none}
+  #reader .rd-current {font-size:14px}
+  #reader .rd-shell .rd-head {padding-inline:2%;gap:3px}
+  #reader .rd-head>.rd-tool[data-do=return] {font-size:0;gap:0}
+}
+@media(max-width:360px) {
+  #reader .rd-current {font-size:13px}
+  #reader .rd-head>.rd-tool span {display:none}
+  #reader .rd-shell .rd-head {padding-inline:0;gap:0}
+}
 #reader .rd-page {width:min(86%,32em);margin:clamp(34px,6svh,80px) auto 0;outline:none;font-size:var(--rd-size)}
 #reader .rd-heading {text-align:center}
 #reader .rd-chapter {font:16px/1.5 var(--serif); color:var(--rd-red)}
@@ -74,7 +97,7 @@
 #reader .rd-voice {color:var(--rd-soft);font:15px var(--serif)}
 #reader .rd-head [data-do=return] {font:16px var(--serif)}
 #reader .rd-voice+.rd-action {margin-left:0}
-@media(max-width:350px){#reader .rd-voice {display:none}}
+@media(max-width:350px){#reader .rd-voice {font-size:13px;white-space:nowrap}}
 #reader .rd-prose p+.rd-when {margin:2.8em 0 1.8em}
 #reader .rd-nav {display:flex;align-items:center;gap:18px;padding:7px max(5%,calc(50% - 340px));
   border-top:1px solid var(--rd-line)}

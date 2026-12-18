@@ -280,14 +280,21 @@
     const person=people[id], pageData=person.pages[n], next=person.pages[n+1];
     const chapter=person.chapters[pageData.chapter], first=person.pages[n-1]?.chapter!==pageData.chapter;
     const atEnd=!next, prev=trail.at(-1);
+    const support=document.querySelector('.desk-bar .author-tip:not([hidden])');
+    const chapterPages=person.pages.filter(p=>p.chapter===pageData.chapter);
+    const pageNumber=chapterPages.indexOf(pageData)+1;
     const date=person.scenes[pageData.parts[0][0]].date;
     const prose=pageData.parts.map(([i,lo,hi])=>person.scenes[i].text.split('\n').slice(lo,hi)
       .map((line,j)=>paragraph(line,i,j+lo)).join('')).join('');
     root().innerHTML=`<div class="rd-shell">
-      <div class="rd-head">
+      <div class="rd-head" role="group" aria-label="阅读工具">
         ${prev ? tool('arrow-left','回到'+people[prev.id].name,'return','回到'+people[prev.id].name) :
           tool('arrow-left','回到书桌','home','<span>书桌</span>')}
-        ${cfg.styled?'<span class="rd-medium">'+medium[id]+'</span>':''}
+        <div class="rd-current" title="${person.name} · ${chapterLabel(pageData.chapter)} · ${escape(chapter.title)}">
+          <span>${person.name} · ${chapterLabel(pageData.chapter)}</span>
+          <span class="rd-current-title">${escape(chapter.title)}</span>
+          ${cfg.styled?'<span class="rd-medium">'+medium[id]+'</span>':''}
+        </div>
         <div class="rd-tools">${prev ? tool('x','合上书','home') : ''}${volume()}${tool('type','阅读设置','settings')}</div>
       </div>
       <div class="rd-scroll" tabindex="-1"><article class="rd-page">
@@ -301,16 +308,18 @@
       </article></div>
       <div class="rd-nav">
         ${n ? tool('chevron-left','上一页','prev','上一页') : ''}
-        <span class="rd-voice">${person.name}</span>
+        <span class="rd-voice" aria-label="本章第 ${pageNumber} 页，共 ${chapterPages.length} 页">${pageNumber} / ${chapterPages.length}</span>
         <button class="rd-action" data-do="${atEnd ? prev?'return':'finish' : 'next'}">${atEnd ? prev?'回到'+people[prev.id].name:'合上书' : next.chapter===pageData.chapter?'下一页':'下一章'}${icon('arrow-right',17)}</button>
       </div>
     </div>`;
     root().scrollTop=0;
     window.scrollTo(0,0);
     const scroller=root().querySelector('.rd-scroll');
-    if (atEnd) {
-      const support=document.querySelector('#note .author-tip:not([hidden])');
-      if(support) scroller.querySelector('.rd-final').append(support.cloneNode(true));
+    if (support) {
+      const tip=support.cloneNode(true);
+      tip.classList.add('rd-tool');
+      root().querySelector('.rd-tools').append(tip);
+      if (atEnd) scroller.querySelector('.rd-final').append(support.cloneNode(true));
     }
     showHint();
     reveal();

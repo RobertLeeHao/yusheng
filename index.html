@@ -40,8 +40,8 @@
     })();
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
-  <link rel="stylesheet" href="home.css?v=tip1">
-  <link rel="stylesheet" href="reader.css?v=20261218j">
+  <link rel="stylesheet" href="home.css?v=bar1">
+  <link rel="stylesheet" href="reader.css?v=bar1">
   <link rel="stylesheet" href="voices.css?v=20261218h">
   <link rel="stylesheet" href="monitor.css?v=20261218h">
   <link rel="stylesheet" href="contract.css?v=20261218h">
@@ -53,9 +53,19 @@
       <img class="lamp" src="景/banker.webp" width="1170" height="1170" alt="">
       <img class="plan" src="景/plan.webp" width="690" height="828" alt="">
     </div>
-    <button id="about" type="button" aria-label="作品说明" aria-haspopup="dialog" aria-controls="note" title="作品说明"><span>作品说明</span></button>
-    <button id="sound" type="button" aria-label="环境声"></button>
-    <button type="button" id="resume" hidden></button>
+    <nav class="desk-bar" aria-label="书桌工具">
+      <div>
+        <button id="about" type="button" aria-label="作品说明" aria-haspopup="dialog" aria-controls="note" title="作品说明"><span><i>作品</i>说明</span></button>
+        <button id="contact" type="button" aria-label="合作联系" aria-haspopup="dialog" aria-controls="note" title="合作联系"><span><i>合作</i>联系</span></button>
+      </div>
+      <div>
+        <button id="outside" type="button" aria-label="窗外天气" aria-haspopup="dialog" aria-controls="note" title="窗外天气"><span><i>窗外</i>天气</span></button>
+        <button id="sound" type="button" aria-label="环境声"></button>
+        <button type="button" class="author-tip" aria-label="赞赏作者" title="赞赏作者" aria-haspopup="dialog" aria-controls="tip" hidden><span>赞赏<i>作者</i></span></button>
+      </div>
+    </nav>
+    <button type="button" id="resume" class="desk-action" hidden></button>
+    <button type="button" id="begin" class="desk-action">开始</button>
     <button type="button" id="lamp-switch" aria-label="台灯" title="关灯" aria-pressed="true"></button>
     <button type="button" data-prop="houjianping" title="车库监控" aria-label="车库监控" hidden>
       <span class="replay-box"><i>12:10</i><b></b></span>
@@ -67,16 +77,12 @@
       <div class="opening">
         <div class="date">序章<i></i>江澜市 · 梧桐路<i></i><span>十月十五日　凌晨三点</span><time datetime="2026-10-15T03:00">10 月 15 日　03:00</time></div>
         <h1 id="title">再见<span>，</span>余笙</h1>
-        <p>今天，我在澜庭干满七年了。<br>凌晨两点三十一分，我被踢出了工作群。<br>十来分钟后，小郭发来一条语音。</p>
+        <p>我在澜庭干满七年那天，被踢出了工作群。<br>值夜班的小郭发来一条十一秒的语音。<br>「刚才那条你删了吧。」</p>
       </div>
       <div id="preview" class="inspection" aria-live="polite" hidden></div>
     </section>
-    <section class="prologue">
-      <blockquote>「刚才那条你删了吧。」<br>十一秒的语音，我听了三遍。</blockquote>
-      <button type="button" id="begin">跟余笙走</button>
-    </section>
-    <section class="cast" aria-labelledby="question" hidden>
-      <h2 id="question">这一回，跟谁走？</h2>
+    <section class="cast" aria-label="人物牌">
+      <h2 id="question" hidden>这一回，跟谁走？</h2>
       <div class="table">
         <div id="fan"></div>
       </div>
@@ -102,6 +108,7 @@
     <div class="note-page">
       <button type="button" id="note-close" aria-label="关闭作品说明" title="关闭" autofocus></button>
       <h2 id="note-title">作品说明</h2>
+      <section class="note-intro">
       <p>《再见，余笙》是「各执一页」的第一个故事。你读到的是试读版，故事还在修订中。</p>
       <button type="button" class="author-tip" aria-haspopup="dialog" aria-controls="tip" hidden>赞赏作者</button>
       <h3>虚构声明</h3>
@@ -110,16 +117,21 @@
       <p>部分章节涉及自伤、疾病与死亡，请酌情阅读。</p>
       <h3>本地记录</h3>
       <p>本页只在当前浏览器保存一枚自动更新的书签、阅读设置，以及相识、物件和页边笔迹的开启情况。不会保存切换历史。清除网站数据或更换设备后，记录可能丢失。</p>
+      </section>
+      <section class="note-weather">
       <h3>窗外</h3>
       <p>默认是江澜的天气。选择附近天气时，浏览器会请求定位，仅将取到小数点后一位的经纬度发给 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> 查询天气。本页不保存位置。天气数据按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> 授权，转为画面与环境声。</p>
       <button id="local-weather" type="button" aria-pressed="false" title="切换附近天气">附近天气</button>
       <span id="weather-state" role="status"></span>
+      </section>
+      <section class="note-contact">
       <h3>合作联系</h3>
       <div class="contact">
         <a id="email" href="mailto:lihao245348419@126.com">lihao245348419@126.com</a>
         <button id="copy-email" type="button" aria-label="复制邮箱" title="复制邮箱"></button>
       </div>
       <div id="copied" role="status"></div>
+      </section>
     </div>
   </dialog>
   <dialog id="tip" aria-labelledby="tip-title" aria-describedby="tip-caption" data-code="景/alipay.png">
@@ -135,12 +147,12 @@
   </dialog>
   <script src="story.js?v=20261218j"></script>
   <script src="sound.js?v=20261218j"></script>
-  <script src="icons.js?v=tip1"></script>
+  <script src="icons.js?v=bar1"></script>
   <script src="monitor.js?v=20261218h"></script>
   <script src="contract.js?v=20261218h"></script>
-  <script src="reader.js?v=tip1"></script>
+  <script src="reader.js?v=bar1"></script>
   <script src="desk.js?v=20261218h"></script>
   <script src="weather.js?v=20261218h"></script>
-  <script src="home.js?v=tip1" onerror="window.deskFailed()"></script>
+  <script src="home.js?v=bar1" onerror="window.deskFailed()"></script>
 </body>
 </html>
