@@ -43,6 +43,27 @@
   color:var(--rd-red);text-decoration:underline dotted;text-underline-offset:.23em}
 #reader button.rd-name:before {content:"";position:absolute;inset:-.35em -.12em}
 #reader .rd-mark {display:inline-block;width:1px;height:1em;vertical-align:middle}
+#reader button[hidden] {display:none}
+#reader .rd-traces {margin:.4em 0 .85em 1em;color:var(--rd-soft);font:1em/1.65 var(--brush)}
+#reader .rd-traces summary {display:flex;align-items:center;justify-content:flex-end;gap:.3em;
+  cursor:pointer;min-height:44px;list-style:none;transform:rotate(-1deg);padding-block:4px}
+#reader .rd-traces summary::-webkit-details-marker {display:none}
+#reader .rd-traces summary:focus-visible {outline:1px dashed var(--rd-soft)}
+#reader .rd-traces[open] svg {transform:rotate(90deg)}
+#reader .rd-traces blockquote {margin:.35em 0;padding:0 .85em;border-left:2px solid var(--rd-line);
+  color:var(--rd-ink);font:.93em/1.82 var(--rd-type)}
+#reader .rd-traces cite {display:block;font:14px/1.85 var(--sans);color:var(--rd-soft)}
+#reader .rd-reply {color:var(--rd-red);margin:.7em .65em .5em 1em;font:italic .88em/1.8 var(--serif)}
+#reader button.rd-turned,#reader button.rd-hint {display:flex;margin:.5em auto;color:var(--rd-soft);
+  font:17px/1.65 var(--brush)}
+#reader button.rd-hint {margin-top:2em;color:var(--rd-red)}
+#reader .rd-head button.rd-new {position:relative;color:var(--rd-red)}
+#reader .rd-new::before {content:"";position:absolute;left:1px;top:4px;
+  border-top:8px solid currentColor;border-right:8px solid transparent}
+@media(prefers-reduced-motion:no-preference) {
+  #reader .rd-new::before {animation:rd-unfold 1.45s ease-in-out}
+  @keyframes rd-unfold {from{transform:scale(.1)}55%{transform:scale(1.45)}}
+}
 #reader button.rd-echo {display:flex;margin:6px auto;gap:6px;color:var(--rd-red);font:18px var(--serif);text-indent:0}
 #reader .rd-choices button {width:100%;min-height:54px;justify-content:space-between;
   border-top:1px solid var(--rd-line);font:17px var(--serif)}

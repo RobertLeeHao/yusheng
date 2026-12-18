@@ -11,7 +11,7 @@
     zhouhan:['产品总监','评审会上，他爱让人把钱从哪儿来、到哪儿去，倒着讲一遍。讲不清楚的，散了会留下。'],
     adong:['司机','给董事长开了十二年车。油费、路桥费、停车费，票据分三个夹子收好。替老板家里办的事，他自己留着。'],
     zhaoguoqiang:['董事长','年轻时他给债主续水，续出了一个星期的宽限。现在他两只手端着杯子，等着看谁先来扶。'],
-    linyisheng:['心内科主任','给孩子看病，她会先在手心焐热听诊器。她自己去看病，挂的是另一家医院的号，家里人都不知道。'],
+    linyisheng:['心内科主任','家里的烧水壶刚跳，电话那头说，轮到您了。她伸手把厨房的灯关了。\n「再讲一遍，哪个笙？」'],
     laojiang:['旅馆老板','晚船靠岸，他总给没赶上饭点的人留两碗饭。旅馆住满了，他情愿让人在大厅睡沙发，也不开三号房。'],
     qianyan:['陌生人','很少有人见他着急。有人等了好几年，来问这回总该轮到我了吧。他看看表，叫人坐，倒一杯白水。']
   };
@@ -38,16 +38,16 @@
   }
   lamp.onclick=toggleLamp;
   window.beforeReading=(pid,go)=>{
-    if(pid!=='adong' || !lit()) return go();
+    if(pid!=='linyisheng' || !lit()) return go();
     if ($('home').hidden) return window.reader.shadow(toggleLamp,go);
-    const card=fan.querySelector('[data-id=adong]');
+    const card=fan.querySelector('[data-id=linyisheng]');
     if (card) window.showCard(card,preview,go);
   };
   function updateInk(){
-    const card=fan.querySelector('[data-id=adong]');
-    if (card) card.setAttribute('aria-label',lit()?'空白牌':'阿东');
-    if(preview.dataset.person!=='adong' || preview.hidden) return;
-    preview.querySelector('.bio').setAttribute('aria-label',lit()?'空白牌':'阿东');
+    const card=fan.querySelector('[data-id=linyisheng]');
+    if (card) card.setAttribute('aria-label',lit()?'空白牌':'林医生');
+    if(preview.dataset.person!=='linyisheng' || preview.hidden) return;
+    preview.querySelector('.bio').setAttribute('aria-label',lit()?'空白牌':'林医生');
     preview.querySelector('.pick').disabled=lit();
   }
   const first = document.querySelector('.prologue'), cast = document.querySelector('.cast');
@@ -59,7 +59,7 @@
   const hints = {
     xiaqiao:'大堂里，谁在打电话？', zhouhan:'三十二楼，有人在等余笙签字。',
     houjianping:'那件旧夹克，后来在分局见过。', adong:'司机在交接单上签了字。',
-    shenrong:'那顿饭，周寒抢了谁的话？', zhaoguoqiang:'江岸十八号，有人亲自来倒酒。',
+    shenrong:'发布会散了，周寒看见有人递上几页纸。', zhaoguoqiang:'江岸十八号，有人亲自来倒酒。',
     linyisheng:'余笙去了一趟心内科。', laojiang:'阿东记得旅馆的电话。'
   };
   const echoes = {card:'余笙在医院走廊接过一张卡。',call:'林医生还记得那通电话。',
@@ -175,7 +175,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=20261218f';
+      script.src='deck.js?v=20261218g';
       document.body.append(script);
     }
   }
@@ -184,6 +184,7 @@
     if (!card) return;
     if (!card.dataset.id) {
       closePreview();
+      if (window.reader.found(card.dataset.hiddenId)) return window.reader.examine(card.dataset.hiddenId);
       if (card.dataset.hiddenId==='qianyan' && !window.reader.missing()) return window.reader.visit();
       $('question').textContent = hints[card.dataset.hiddenId] || echoes[window.reader.missing()];
       $('home').classList.add('hinting');
@@ -197,7 +198,7 @@
     window.showCard(card,preview,window.reader.start);
   };
   document.addEventListener('keydown', e=>{
-    if (!$('home').hidden && !$('note').open && e.key==='Escape') closePreview();
+    if (!$('home').hidden && !document.querySelector('dialog[open]') && e.key==='Escape') closePreview();
   });
   $('home').addEventListener('click',e=>{
     if (!e.target.closest('button,#preview')) closePreview();
@@ -266,6 +267,11 @@
     cast.hidden=!first.hidden;
     if (first.hidden) deal(open);
     window.weather?.story(last);
+    for (const button of document.querySelectorAll('[data-prop]')) {
+      const target=button.dataset.prop;
+      button.hidden=!window.reader.found(target);
+      button.onclick=()=>{closePreview();window.reader.examine(target)};
+    }
     updateSound();
     window.scrollTo(0,0);
   };

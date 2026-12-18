@@ -1,0 +1,547 @@
+/* Marginal details live in the space beside the text, never inside a paragraph. */
+#reader[data-person] {
+  --v-margin:clamp(9px,3vw,25px);
+  --v-width:31em;
+  --v-leading:2;
+  --v-gap:.52em;
+  --v-indent:2em;
+  --v-accent:var(--rd-red);
+  --v-mono:ui-monospace,"SFMono-Regular",Consolas,var(--sans);
+}
+#reader[data-person] .rd-page {
+  position:relative;
+  isolation:isolate;
+  width:min(86%,var(--v-width));
+}
+#reader[data-person] .rd-page::before,
+#reader[data-person] .rd-page::after {
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+}
+#reader[data-person] .rd-medium,
+#reader[data-person] .rd-imprint {
+  font:14px/1.65 var(--serif);
+  color:var(--rd-soft);
+}
+#reader[data-person] .rd-medium {
+  flex:1;
+  min-width:0;
+  text-align:center;
+  text-overflow:ellipsis;
+  overflow:hidden;
+  white-space:nowrap;
+  margin-inline:10px;
+}
+#reader[data-person] .rd-imprint {display:none}
+#reader[data-person] .rd-prose {line-height:var(--v-leading)}
+#reader[data-person] .rd-prose>p:not(.rd-traces) {text-indent:var(--v-indent)}
+#reader[data-person] .rd-prose>p+p:not(.rd-traces) {margin-top:var(--v-gap)}
+#reader[data-person] .rd-when {font-variant-numeric:tabular-nums}
+#reader[data-person] .rd-when i {background:var(--v-accent);flex:none}
+#reader[data-person] .rd-chapter {color:var(--v-accent)}
+#reader[data-person] .rd-heading h1 {font-size:37px}
+#reader[data-person] .rd-heading+.rd-prose {margin-top:14px}
+#reader[data-person] .rd-heading+.rd-prose .rd-when {margin-top:0}
+@media (max-width:570px) {
+  #reader[data-person] .rd-medium {display:none}
+  #reader[data-person] .rd-imprint {display:block;margin:0 0 5px}
+  #reader[data-person] .rd-heading h1 {font-size:33px}
+}
+
+/* 余笙 — the two colours of her service diagram. */
+#reader[data-person=yusheng] {
+  --v-accent:#88cabe;
+  --v-indent:0;
+  --v-gap:.7em;
+  --v-leading:1.93;
+  --v-width:33em;
+}
+#reader[data-person=yusheng][data-paper=day] {--v-accent:#14645d}
+#reader[data-person=yusheng] .rd-heading {text-align:left}
+#reader[data-person=yusheng] .rd-heading h1 {
+  margin-top:8px;
+  font-family:var(--sans);
+  font-weight:600;
+}
+#reader[data-person=yusheng] :is(.rd-medium,.rd-imprint,.rd-chapter) {font-family:var(--sans)}
+#reader[data-person=yusheng] .rd-when {
+  justify-content:flex-start;
+  padding:0 0 12px;
+  font-family:var(--sans);
+  border-bottom:1px solid var(--rd-line);
+  position:relative;
+}
+#reader[data-person=yusheng] .rd-when::after {
+  content:"";
+  position:absolute;
+  bottom:-2px;
+  left:0;
+  width:3.2em;
+  height:3px;
+  background:var(--v-accent);
+  border-right:1.1em solid var(--rd-red);
+}
+#reader[data-person=yusheng] .rd-when i {
+  background:none;
+  height:7px;
+  width:7px;
+  transform:rotate(45deg);
+  border:solid var(--v-accent);
+  border-width:1px 1px 0 0;
+  margin-inline:10px 13px;
+}
+#reader[data-person=yusheng] .rd-page::before {
+  content:"";
+  inset:0 auto 0 calc(-1 * var(--v-margin));
+  border-left:1px dotted var(--rd-line);
+}
+
+/* 夏乔 — notes saved on a phone, with no simulated controls. */
+#reader[data-person=xiaqiao] {
+  --rd-bg:#151616;
+  --rd-ink:#ebeae4;
+  --rd-soft:#b5b4ac;
+  --rd-red:#efbf62;
+  --rd-line:#e1daca30;
+  --v-leading:1.88;
+  --v-gap:.82em;
+  --v-indent:0;
+  --v-width:28em;
+}
+#reader[data-person=xiaqiao][data-paper=day] {
+  --rd-bg:#fffdf8;
+  --rd-ink:#242321;
+  --rd-soft:#69665e;
+  --rd-red:#915600;
+  --rd-line:#3b35262b;
+}
+#reader[data-person=xiaqiao] :is(.rd-chapter,.rd-when,.rd-medium,.rd-imprint) {
+  font:14px/1.55 var(--sans);
+}
+#reader[data-person=xiaqiao] .rd-heading {text-align:left}
+#reader[data-person=xiaqiao] .rd-heading h1 {
+  font-family:var(--sans);
+  font-weight:700;
+  margin-top:5px;
+}
+#reader[data-person=xiaqiao] .rd-imprint {color:var(--rd-red)}
+#reader[data-person=xiaqiao] .rd-when {
+  justify-content:flex-start;
+  margin-bottom:1.52em;
+}
+#reader[data-person=xiaqiao] .rd-when i {width:3px;height:3px;background:currentColor;margin:0 9px}
+
+/* 周寒 — a printed manuscript. The four marks sit outside the type area. */
+#reader[data-person=zhouhan] {
+  --rd-bg:#191c20;
+  --rd-ink:#e8e8e4;
+  --rd-soft:#afb9c3;
+  --v-accent:var(--rd-soft);
+  --v-width:32em;
+  --v-leading:1.9;
+  --v-gap:.35em;
+}
+#reader[data-person=zhouhan][data-paper=day] {
+  --rd-bg:#fafaf8;
+  --rd-ink:#242629;
+  --rd-soft:#585f68;
+}
+#reader[data-person=zhouhan] .rd-page {
+  padding-block:12px;
+  --v-tick:linear-gradient(var(--rd-soft),var(--rd-soft));
+}
+#reader[data-person=zhouhan] .rd-page::before {
+  content:"";
+  inset:0 calc(-1 * var(--v-margin));
+  opacity:.58;
+  background:
+    var(--v-tick) top left/11px 1px, var(--v-tick) top left/1px 11px,
+    var(--v-tick) top right/11px 1px, var(--v-tick) top right/1px 11px,
+    var(--v-tick) bottom left/11px 1px, var(--v-tick) bottom left/1px 11px,
+    var(--v-tick) bottom right/11px 1px, var(--v-tick) bottom right/1px 11px;
+  background-repeat:no-repeat;
+}
+#reader[data-person=zhouhan] .rd-heading h1 {font-family:var(--serif);font-weight:700}
+#reader[data-person=zhouhan] .rd-imprint {text-align:right;font:13px/1.5 var(--sans)}
+#reader[data-person=zhouhan] .rd-when {
+  border-top:1px solid var(--rd-line);
+  padding-top:8px;
+}
+#reader[data-person=zhouhan] .rd-when time {font-family:var(--v-mono)}
+
+/* 沈荣 — ledger ruling and an inked review heading. */
+#reader[data-person=shenrong] {
+  --v-accent:#92cab4;
+  --v-ledger:#7cbea737;
+  --v-debit:#d17b664f;
+  --v-indent:1em;
+  --v-leading:2.05;
+  --v-gap:.4em;
+  --v-width:31em;
+}
+#reader[data-person=shenrong][data-paper=day] {
+  --rd-bg:#f1f3e7;
+  --v-accent:#346656;
+  --v-ledger:#34765342;
+  --v-debit:#ad382f63;
+}
+#reader[data-person=shenrong] .rd-page::before {
+  content:"";
+  inset:0 calc(-1 * var(--v-margin));
+  border-left:3px double var(--v-debit);
+  border-right:1px solid var(--v-ledger);
+}
+#reader[data-person=shenrong] .rd-page::after {
+  content:"";
+  inset:0 calc(-1 * var(--v-margin) + 5px) 0 auto;
+  border-right:1px solid var(--v-ledger);
+}
+#reader[data-person=shenrong] .rd-heading {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+#reader[data-person=shenrong] .rd-heading h1 {margin:0}
+#reader[data-person=shenrong] .rd-medium {display:none}
+#reader[data-person=shenrong] .rd-imprint {
+  display:inline-block;
+  padding:0 6px;
+  color:var(--rd-red);
+  border:3px double currentColor;
+  transform:rotate(-3deg);
+  font:16px/1.55 var(--serif);
+  margin:3px 0 12px 2px;
+}
+#reader[data-person=shenrong] .rd-when {
+  justify-content:space-between;
+  gap:4px 13px;
+  margin-top:0;
+  border-block:1px solid var(--v-ledger);
+  border-bottom:3px double var(--v-ledger);
+  padding:5px 0;
+}
+#reader[data-person=shenrong] .rd-when i {flex:1;background:none;border-top:1px dotted var(--v-ledger)}
+#reader[data-person=shenrong] .rd-when time {font-family:var(--v-mono)}
+
+/* 侯建平 — the file spine and a ruled line for each written line. */
+#reader[data-person=houjianping] {
+  --rd-bg:#141d23;
+  --rd-soft:#aebfcc;
+  --v-accent:#b1c6d6;
+  --v-baseline:#b0cadd18;
+  --v-leading:2.06;
+  --v-gap:.25em;
+  --v-width:33em;
+}
+#reader[data-person=houjianping][data-paper=day] {
+  --rd-bg:#f3f5f3;
+  --rd-ink:#1b2b38;
+  --rd-soft:#435d70;
+  --v-accent:#29475f;
+  --v-baseline:#315c791d;
+}
+#reader[data-person=houjianping] .rd-page::before {
+  content:"";
+  inset:0 auto 0 calc(-1 * var(--v-margin));
+  border-left:1px dashed var(--rd-line);
+}
+#reader[data-person=houjianping] .rd-page::after {
+  content:"";
+  width:6px;
+  height:1px;
+  left:calc(-1 * var(--v-margin) - 4px);
+  top:16px;
+  opacity:.7;
+  background:var(--v-accent);
+  box-shadow:0 15px var(--v-accent),0 92px var(--v-accent),0 107px var(--v-accent);
+}
+#reader[data-person=houjianping] .rd-heading h1 {font-family:var(--sans);font-weight:600}
+#reader[data-person=houjianping] .rd-imprint {text-align:center;font-weight:600;color:var(--v-accent)}
+#reader[data-person=houjianping] .rd-when {
+  justify-content:space-between;
+  border-bottom:3px double var(--rd-line);
+  padding:7px 0;
+  margin-block:0 17px;
+}
+#reader[data-person=houjianping] .rd-when i {width:1px;height:14px}
+#reader[data-person=houjianping] .rd-prose>p:not(.rd-traces) {
+  background:linear-gradient(to top,var(--v-baseline) 1px,transparent 1px)
+    left top / 100% calc(1em * var(--v-leading));
+}
+
+/* 林医生 — a bound clinic record with the date at the left tab. */
+#reader[data-person=linyisheng] {
+  --rd-bg:#122022;
+  --rd-ink:#e0eeeb;
+  --rd-soft:#9ec4c4;
+  --v-accent:#89cdc9;
+  --v-divider:#8cc9c945;
+  --v-width:32em;
+  --v-leading:1.98;
+  --v-indent:0;
+  --v-gap:.61em;
+}
+#reader[data-person=linyisheng][data-paper=day] {
+  --rd-bg:#f4f8f7;
+  --rd-ink:#1c3033;
+  --rd-soft:#3f686d;
+  --v-accent:#1a6f73;
+  --v-divider:#21767756;
+}
+#reader[data-person=linyisheng] .rd-page::before {
+  content:"";
+  inset:0 auto 0 calc(-1 * var(--v-margin));
+  width:1px;
+  background:var(--v-divider);
+}
+#reader[data-person=linyisheng] .rd-page::after {
+  content:"";
+  inset:0 auto auto calc(-1 * var(--v-margin) - 2px);
+  width:5px;
+  height:29px;
+  background:var(--v-accent);
+}
+#reader[data-person=linyisheng] .rd-heading {
+  text-align:left;
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 10px;
+}
+#reader[data-person=linyisheng] .rd-heading h1 {margin:0}
+#reader[data-person=linyisheng] :is(.rd-chapter,.rd-imprint,.rd-when) {font-family:var(--sans)}
+#reader[data-person=linyisheng] .rd-when {
+  justify-content:flex-start;
+  padding:7px 0;
+  border-block:1px solid var(--v-divider);
+}
+#reader[data-person=linyisheng] .rd-when i {width:1px;height:13px;background:var(--v-divider)}
+
+/* 阿东 — the perforated edge of his trip book. */
+#reader[data-person=adong] {
+  --rd-bg:#1a221e;
+  --rd-soft:#c4c4a8;
+  --v-accent:#dbc18a;
+  --v-width:28.5em;
+  --v-leading:1.96;
+  --v-indent:0;
+  --v-gap:.6em;
+}
+#reader[data-person=adong][data-paper=day] {
+  --rd-bg:#f6f4e7;
+  --rd-soft:#576248;
+  --v-accent:#785523;
+}
+#reader[data-person=adong] .rd-page::before {
+  content:"";
+  inset:0 auto 0 calc(-1 * var(--v-margin) - 4px);
+  width:7px;
+  background:repeating-linear-gradient(to bottom,var(--rd-line) 0 3px,transparent 3px 25px);
+  border-right:1px dotted var(--rd-line);
+}
+#reader[data-person=adong] .rd-heading {
+  display:flex;
+  align-items:baseline;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:5px 14px;
+}
+#reader[data-person=adong] .rd-heading h1 {order:-1;margin:0}
+#reader[data-person=adong] :is(.rd-imprint,.rd-when,.rd-chapter) {font-family:var(--v-mono)}
+#reader[data-person=adong] .rd-when {
+  justify-content:flex-start;
+  padding:8px 0;
+  border-block:1px dashed var(--rd-line);
+}
+#reader[data-person=adong] .rd-when i {
+  background:none;
+  height:1px;
+  width:36px;
+  border-top:1px dashed var(--v-accent);
+  position:relative;
+}
+#reader[data-person=adong] .rd-when i::after {
+  content:"";
+  position:absolute;
+  right:0;
+  top:-4px;
+  width:5px;
+  height:5px;
+  transform:rotate(45deg);
+  border:solid var(--v-accent);
+  border-width:1px 1px 0 0;
+}
+
+/* 老蒋 — the facing rules and worn umber ink of the guest register. */
+#reader[data-person=laojiang] {
+  --rd-bg:#221e18;
+  --rd-ink:#f2e2c4;
+  --rd-soft:#cbb99a;
+  --v-accent:#e4b777;
+  --v-rule:#d7af754f;
+  --v-baseline:#dfb78116;
+  --v-leading:2.1;
+  --v-gap:.42em;
+  --v-indent:1em;
+}
+#reader[data-person=laojiang][data-paper=day] {
+  --rd-bg:#f5ebd5;
+  --rd-ink:#352c20;
+  --rd-soft:#69563e;
+  --v-accent:#865532;
+  --v-rule:#93512461;
+  --v-baseline:#78412020;
+}
+#reader[data-person=laojiang] .rd-page::before {
+  content:"";
+  inset:0 calc(-1 * var(--v-margin));
+  border-inline:1px solid var(--v-rule);
+  border-block:3px double var(--v-rule);
+}
+#reader[data-person=laojiang] .rd-page {padding-block:14px}
+#reader[data-person=laojiang] .rd-medium {display:none}
+#reader[data-person=laojiang] .rd-imprint {
+  display:block;
+  text-align:center;
+  color:var(--v-accent);
+  font:23px/1.5 var(--brush);
+  margin:0 0 9px;
+}
+#reader[data-person=laojiang] .rd-when {
+  gap:5px 12px;
+  padding:5px 9px;
+  margin:0 calc(-1 * var(--v-margin)) 18px;
+  border-block:1px solid var(--v-rule);
+  font-family:var(--serif);
+}
+#reader[data-person=laojiang] .rd-when i {height:1.6em;width:1px;margin:0;background:var(--v-rule)}
+#reader[data-person=laojiang] .rd-prose>p:not(.rd-traces) {
+  background:linear-gradient(to top,var(--v-baseline) 1px,transparent 1px)
+    left top / 100% calc(1em * var(--v-leading));
+}
+
+/* 赵国强 — a narrower writing area with engraved letterhead. */
+#reader[data-person=zhaoguoqiang] {
+  --rd-bg:#211b20;
+  --rd-soft:#cab9b7;
+  --v-accent:#d4b67c;
+  --v-rule:#d9b37059;
+  --v-width:28em;
+  --v-leading:2.09;
+  --v-gap:.67em;
+}
+#reader[data-person=zhaoguoqiang][data-paper=day] {
+  --rd-bg:#fbf3e5;
+  --rd-ink:#38292a;
+  --rd-soft:#755658;
+  --v-accent:#8d3f40;
+  --v-rule:#a345454f;
+}
+#reader[data-person=zhaoguoqiang] .rd-heading {text-align:right}
+#reader[data-person=zhaoguoqiang] .rd-heading h1 {font-size:42px;margin-top:6px}
+#reader[data-person=zhaoguoqiang] .rd-medium {display:none}
+#reader[data-person=zhaoguoqiang] .rd-imprint {
+  display:flex;
+  align-items:center;
+  color:var(--v-accent);
+  font-family:var(--serif);
+  gap:15px;
+  margin-bottom:10px;
+}
+#reader[data-person=zhaoguoqiang] .rd-imprint::before,
+#reader[data-person=zhaoguoqiang] .rd-imprint::after {
+  content:"";
+  border-top:3px double var(--v-rule);
+  flex:1;
+}
+#reader[data-person=zhaoguoqiang] .rd-when {justify-content:flex-end;margin-top:0}
+#reader[data-person=zhaoguoqiang] .rd-when i {width:10px}
+#reader[data-person=zhaoguoqiang] .rd-page::after {
+  content:"";
+  width:3em;
+  border-top:3px double var(--v-rule);
+  top:calc(100% + 14px);
+  right:0;
+}
+
+/* 浅眼睛 — vertical inscription, horizontal long-form text. */
+#reader[data-person=qianyan] {
+  --rd-bg:#161d19;
+  --rd-soft:#c4c5ac;
+  --v-rule:#b7bda250;
+  --v-width:29em;
+  --v-leading:2.15;
+  --v-gap:.58em;
+}
+#reader[data-person=qianyan][data-paper=day] {
+  --rd-bg:#f3efe1;
+  --rd-ink:#252d22;
+  --rd-soft:#505944;
+  --v-rule:#4c50355c;
+}
+#reader[data-person=qianyan] .rd-page::before {
+  content:"";
+  inset:0 calc(-1 * var(--v-margin));
+  border:4px double var(--v-rule);
+}
+#reader[data-person=qianyan] .rd-page {padding-block:18px}
+#reader[data-person=qianyan] .rd-heading {
+  display:flex;
+  flex-direction:row-reverse;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+#reader[data-person=qianyan] .rd-heading h1,
+#reader[data-person=qianyan] .rd-chapter {
+  writing-mode:vertical-rl;
+  margin:0;
+  line-height:1.25;
+}
+#reader[data-person=qianyan] .rd-chapter {font-size:14px;color:var(--rd-soft)}
+#reader[data-person=qianyan] .rd-medium {display:none}
+#reader[data-person=qianyan] .rd-imprint {
+  display:table;
+  border:1px solid currentColor;
+  padding:1px 3px;
+  margin:0 auto 10px;
+  font:18px/1.35 var(--brush);
+  color:var(--rd-red);
+}
+#reader[data-person=qianyan] .rd-when {margin-top:0}
+#reader[data-person=qianyan] .rd-when i {width:5px;height:5px;transform:rotate(45deg)}
+
+/* Keep the scene and opening lines visible in compact landscape windows. */
+@media (max-height:520px) {
+  #reader[data-person] .rd-page {padding-block:6px}
+  #reader[data-person] .rd-heading {
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:5px 14px;
+    flex-wrap:wrap;
+  }
+  #reader[data-person] .rd-heading :is(h1,.rd-chapter) {
+    writing-mode:horizontal-tb;
+    margin:0;
+  }
+  #reader[data-person] .rd-heading h1 {font-size:24px}
+  #reader[data-person] .rd-heading+.rd-prose {margin-top:7px}
+  #reader[data-person] .rd-when {margin-block:2px 12px;padding-block:4px}
+  #reader[data-person] .rd-medium {display:block}
+  #reader[data-person] .rd-imprint {display:none}
+}
+@media (max-height:520px) and (max-width:570px) {
+  #reader[data-person] .rd-medium {display:none}
+  #reader[data-person] .rd-imprint {
+    display:table;
+    margin:0 auto 5px;
+    font-size:14px;
+    line-height:1.35;
+  }
+}

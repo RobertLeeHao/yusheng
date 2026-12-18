@@ -1,0 +1,108 @@
+.ct-papers {
+  --ct-paper: var(--stock, #f4e9cf);
+  width: 100%;
+  isolation: isolate;
+  text-align: center;
+}
+.ct-table {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  width: min(100%, max(310px, 63dvh));
+  aspect-ratio: 10 / 9;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The reader also styles every button, including their hover and disabled states. */
+.ct-table button.ct-page,
+#reader .ct-table button.ct-page {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 1px;
+  width: 45%;
+  height: 70%;
+  min-height: 0;
+  color: #2a332e;
+  background: var(--ct-paper);
+  box-shadow: inset 0 0 0 1px #93693240, 0 2px 1px #4a3824b5, 2px 5px 12px #170e077d;
+  opacity: 1;
+  text-shadow: none;
+  cursor: grab;
+  touch-action: none;
+  transition: transform .38s cubic-bezier(.2,.8,.26,1), box-shadow .25s;
+}
+.ct-table button.ct-page svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  fill: currentColor;
+  font-family: var(--serif, serif);
+}
+.ct-page .ct-letterhead {
+  color: #75362d;
+  fill: currentColor;
+}
+.ct-page .ct-seal {
+  color: #b23221;
+  fill: currentColor;
+  opacity: .90;
+}
+.ct-page .ct-sign {
+  font-family: var(--brush, cursive);
+  fill: #163853;
+}
+.ct-page[data-sheet=supplement]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -2px 1px #74533347;
+  pointer-events: none;
+}
+.ct-table button.ct-page:focus-visible,
+#reader .ct-table button.ct-page:focus-visible {
+  outline: 3px solid var(--rd-red, #ec9260);
+  outline-offset: 3px;
+}
+.ct-table.ct-drag button.ct-page,
+#reader .ct-table.ct-drag button.ct-page {
+  transition: none;
+}
+.ct-table.ct-drag button.ct-held,
+#reader .ct-table.ct-drag button.ct-held {
+  cursor: grabbing;
+  z-index: 1;
+  box-shadow: 1px 3px 1px #46331a33, 4px 8px 16px #170e0780;
+}
+.ct-papers[data-phase=joined] .ct-table button.ct-page,
+#reader .ct-papers[data-phase=joined] .ct-table button.ct-page,
+.ct-table.ct-near button.ct-page,
+#reader .ct-table.ct-near button.ct-page {
+  box-shadow: inset .5px 0 #765d44a6, 0 2px 1px #4a382450;
+  cursor: default;
+  touch-action: pan-y;
+}
+.ct-table.ct-near button.ct-page,
+#reader .ct-table.ct-near button.ct-page {
+  transition: transform .09s ease-out;
+}
+.ct-voice {
+  font: 18px/1.7 var(--serif, serif);
+  color: var(--rd-ink, inherit);
+}
+.ct-voice span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ct-voice span + span {
+  color: var(--rd-red, inherit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-table button.ct-page,
+  #reader .ct-table button.ct-page { transition: none !important }
+}

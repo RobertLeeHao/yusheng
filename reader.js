@@ -5,13 +5,39 @@
   const icon = (name, n = 20) => window.icon(name, n);
   const key = 'yusheng.reader.unlocked';
   const people = Object.fromEntries(window.STORY.people.map(p => [p.id, p]));
-  const {doors,clues} = window.STORY;
-  const opened = new Set(['yusheng']), seen = new Set();
+  const {doors,clues,margins=[]} = window.STORY;
+  const medium = {
+    yusheng:'项目文档',xiaqiao:'备忘录',zhouhan:'打印稿',shenrong:'复核底稿',
+    zhaoguoqiang:'私人信笺',houjianping:'询问笔录',adong:'出车簿',
+    linyisheng:'门诊病历',laojiang:'陆海旅馆客簿',qianyan:'手记'
+  };
+  const marks = new Map(), developed = new Set();
+  for (const [i,m] of margins.entries()) {
+    for (const side of ['source','target']) {
+      const a=m[side];
+      marks.set(a.id+'-'+a.scene+'-'+a.line,{i,side,stamp:m.key+'-'+side});
+    }
+  }
+  const stamps=new Set([...marks.values()].map(m=>m.stamp));
+  const opened = new Set(['yusheng']), seen = new Set(), objects = new Set();
+  const props = {
+    houjianping: {label:'车库监控',mount:'mountMonitor'},
+    shenrong: {label:'通道审批单',mount:'mountContract'}
+  };
+  const found=pid=>objects.has(pid) && !opened.has(pid);
   const legacy = ['yusheng','xiaqiao','houjianping','shenrong','zhouhan','adong',
     'zhaoguoqiang','linyisheng','laojiang','qianyan'];
   const unlocked = () => legacy.filter(pid=>opened.has(pid));
   const escape = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
-  const cfg = {size:19, face:'serif', paper:true};
+  const cfg = {size:19, face:'serif', paper:true, styled:true, notes:true};
+  const settingsKey='yusheng.reader.settings';
+  try {
+    const old=JSON.parse(localStorage.getItem(settingsKey));
+    for (const k of ['paper','styled','notes']) if(typeof old?.[k]==='boolean') cfg[k]=old[k];
+    if (old?.face==='sans') cfg.face='sans';
+    if (Number.isInteger(old?.size) && old.size>=16 && old.size<=27) cfg.size=old.size;
+  } catch {}
+  let deskHint='';
   const trail = [];
   let id, index, sheet, observer, pending;
   const timers = new Map();
@@ -21,11 +47,13 @@
     if (data === 6 || data === 10) legacy.slice(0,data).forEach(pid=>opened.add(pid));
     if (Array.isArray(data?.open)) data.open.forEach(pid=>{ if (Object.hasOwn(people,pid)) opened.add(pid); });
     if (Array.isArray(data?.clues)) data.clues.forEach(c=>{ if (clues.includes(c)) seen.add(c); });
+    if (Array.isArray(data?.objects)) data.objects.forEach(c=>{ if (Object.hasOwn(props,c)) objects.add(c); });
+    if (Array.isArray(data?.ink)) data.ink.forEach(c=>{ if (stamps.has(c)) developed.add(c); });
   }
   function save() {
     try {
       merge(localStorage.getItem(key));
-      const data = JSON.stringify({open:unlocked().sort(),clues:[...seen].sort()});
+      const data = JSON.stringify({open:unlocked().sort(),clues:[...seen].sort(),objects:[...objects].filter(found).sort(),ink:[...developed].sort()});
       if (data!==localStorage.getItem(key)) localStorage.setItem(key,data);
       localStorage.removeItem('yusheng.reader.v1');
       localStorage.removeItem('yusheng.reader.v2');
@@ -65,7 +93,10 @@
     try { last=JSON.parse(localStorage.getItem(bookmarkKey)) || last; } catch {}
     if (!opened.has(last?.id) || !Number.isInteger(last.index)) return;
     if (!/^s\d+p\d+$/.test(last.node) || !Number.isFinite(last.rel)) return;
-    const [,s,j]=last.node.match(/^s(\d+)p(\d+)$/).map(Number);
+    const [,s,oldLine]=last.node.match(/^s(\d+)p(\d+)$/).map(Number);
+    const j=last.edition ? oldLine : (window.STORY.previous?.[last.id]?.[s]?.[oldLine] ?? oldLine);
+    last.node='s'+s+'p'+j;
+    last.edition=2;
     last.index=people[last.id].pages.findIndex(p=>p.parts.some(([i,a,b])=>s===i && j>=a && j<b));
     if (last.index<0) return;
     return {...last,name:people[last.id].name,chapter:chapterLabel(people[last.id].pages[last.index].chapter)};
@@ -83,7 +114,7 @@
       else hi=m;
     }
     const row=rows[lo], box=row.getBoundingClientRect();
-    last={id,index,node:row.id,rel:Math.min(0,(box.top-top)/box.height),
+    last={id,index,edition:2,node:row.id,rel:Math.min(0,(box.top-top)/box.height),
       first:scroller.scrollTop<=1, end:scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-1};
     try { localStorage.setItem(bookmarkKey,JSON.stringify(last)); } catch {}
   }
@@ -110,28 +141,75 @@
       if (opened.has('qianyan')) el.innerHTML='浅眼睛'+icon('arrow-right',15);
     });
   }
+  function showHint(message) {
+    const button=root().querySelector('.rd-head [data-do=home]');
+    const hint=root().querySelector('.rd-hint');
+    if (!button || !hint) return;
+    button.classList.toggle('rd-new',!!deskHint);
+    button.title=deskHint?'回到书桌 · '+deskHint:'回到书桌';
+    button.setAttribute('aria-label',button.title);
+    hint.hidden=!message;
+    if (message) hint.innerHTML=icon('arrow-left',15)+message;
+  }
   function notice(d) {
-    if (opened.has(d.to) || (d.clue && seen.has(d.clue))) return;
+    if (d.revisit || opened.has(d.to) || found(d.to) || (d.clue && seen.has(d.clue))) return;
     if (d.clue) seen.add(d.clue);
-    if (!d.clue) opened.add(d.to);
+    else if (props[d.to]) objects.add(d.to);
+    else opened.add(d.to);
     save();
     reveal();
+    if (d.clue && seen.size!==clues.length) return;
+    deskHint=({houjianping:'桌边的屏幕亮了',shenrong:'桌上多了两张纸',linyisheng:'桌上有张牌，白的',
+      qianyan:'桌上那张方块六，轻轻响了一声'})[d.to] || '桌上的牌翻过来一张';
+    showHint(deskHint);
+  }
+  function develop(stamp) {
+    if (!stamps.has(stamp) || developed.has(stamp)) return;
+    developed.add(stamp);
+    save();
+    const link=root().querySelector('[data-stamp="'+stamp+'"]');
+    if (link) link.hidden=false;
+  }
+  function marginalia(mark) {
+    if (!mark || !cfg.notes) return '';
+    const {i,side,stamp}=mark, m=margins[i];
+    if (side==='source') {
+      if (!developed.has(m.key+'-target') || !opened.has(m.target.id)) return '';
+      return '<button class="rd-turned" data-do="turned" data-mark="'+i+'" data-stamp="'+stamp+'"'+
+        (developed.has(stamp)?'':' hidden')+'>'+people[m.target.id].name+'那一页，有人写了字'+icon('arrow-right',16)+'</button>';
+    }
+    const who=people[m.source.id];
+    if (!developed.has(m.key+'-source') || !opened.has(who.id)) return '';
+    const quote=who.scenes[m.source.scene].text.split('\n')[m.source.line];
+    return `<details class="rd-traces"><summary title="展开页边笔迹">${escape(m.ink)}${icon('chevron-right',15)}</summary>
+      <blockquote><cite>${who.name}</cite>${escape(quote)}</blockquote>
+      <div class="rd-reply">${escape(m.reply)}</div></details>`;
+  }
+  function turned(el) {
+    const t=margins[el.dataset.mark]?.target;
+    if (!t || !opened.has(t.id)) return;
+    window.beforeReading(t.id,()=>{
+      const offset=el.getBoundingClientRect().top-root().querySelector('.rd-scroll').getBoundingClientRect().top;
+      trail.push({id,index,anchor:'[data-stamp="'+el.dataset.stamp+'"]',offset});
+      render(t.id,t.page,{anchor:'#s'+t.scene+'p'+t.line,offset:34,ink:true});
+    });
   }
   function watch(scroller) {
     const owner=id;
-    const targets = [...scroller.querySelectorAll('[data-witness]')];
+    const targets = [...scroller.querySelectorAll('[data-witness],[data-expose]')];
     if (!targets.length) return;
     const check = (el,visible) => {
-      if (!visible || document.hidden || sheet || !scroller.isConnected) {
+      if (!visible || document.hidden || document.querySelector('dialog[open]') || !scroller.isConnected) {
         clearTimeout(timers.get(el));
         timers.delete(el);
       } else if (!timers.has(el)) {
         timers.set(el,setTimeout(()=>{
           timers.delete(el);
-          if (document.hidden || sheet || !scroller.isConnected || owner!==id || !scroller.contains(el)) return;
+          if (document.hidden || document.querySelector('dialog[open]') || !scroller.isConnected || owner!==id || !scroller.contains(el)) return;
           const r = el.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
           if (r.bottom < frame.top || r.top > frame.bottom) return;
-          notice(doors[owner][el.dataset.witness]);
+          if (el.dataset.expose) develop(el.dataset.expose);
+          else notice(doors[owner][el.dataset.witness]);
           observer?.unobserve(el);
         },550));
       }
@@ -157,13 +235,14 @@
   document.addEventListener('visibilitychange',()=>root()?.querySelector('.rd-scroll')?.rescan?.());
   function paragraph(text,scene,line) {
     const items = doors[id].map((d,k)=>({...d,k,pos:dpos(d)}))
-      .filter(d=>d.scene===scene && d.line===line).sort((a,b)=>a.pos-b.pos);
+      .filter(d=>d.scene===scene && d.line===line && (!d.revisit || opened.has(d.to))).sort((a,b)=>a.pos-b.pos);
     function dpos(d) {return d.clue ? text.length : text.indexOf(d.label);}
     let html='', start=0;
     for (const d of items) {
       html+=escape(text.slice(start,d.pos));
       const name = people[d.to].name;
-      const attr = 'data-do="meet" data-link="'+d.k+'" aria-haspopup="dialog" title="'+(d.clue?'陆海旅馆':'读'+name+'的故事')+'"';
+      const title=d.clue?'陆海旅馆':props[d.to] && !opened.has(d.to)?props[d.to].label:'读'+name+'的故事';
+      const attr = 'data-do="meet" data-link="'+d.k+'" aria-haspopup="dialog" title="'+title+'"';
       if (d.clue) {
         html+='<span class="rd-mark" data-witness="'+d.k+'"></span><button class="rd-echo" '+attr+
           ' hidden>陆海旅馆'+icon('arrow-right',15)+'</button>';
@@ -172,7 +251,9 @@
       }
       start=d.pos+d.label.length;
     }
-    return '<p id="s'+scene+'p'+line+'">'+html+escape(text.slice(start))+'</p>';
+    const mark=marks.get(id+'-'+scene+'-'+line);
+    const end=mark && !developed.has(mark.stamp) ? '<span class="rd-mark" data-expose="'+mark.stamp+'"></span>' : '';
+    return '<p id="s'+scene+'p'+line+'">'+html+escape(text.slice(start))+end+'</p>'+marginalia(mark);
   }
   function home() {
     remember();
@@ -180,6 +261,7 @@
     stopWatching();
     trail.length=0;
     root().hidden = true;
+    deskHint='';
     root().replaceChildren();
     window.showHome();
   }
@@ -193,6 +275,8 @@
     root().dataset.paper = cfg.paper ? 'day' : 'night';
     root().style.setProperty('--rd-size', cfg.size + 'px');
     root().dataset.face = cfg.face;
+    if (cfg.styled) root().dataset.person=id;
+    else delete root().dataset.person;
     const person=people[id], pageData=person.pages[n], next=person.pages[n+1];
     const chapter=person.chapters[pageData.chapter], first=person.pages[n-1]?.chapter!==pageData.chapter;
     const atEnd=!next, prev=trail.at(-1);
@@ -202,7 +286,8 @@
     root().innerHTML=`<div class="rd-shell">
       <div class="rd-head">
         ${prev ? tool('arrow-left','回到'+people[prev.id].name,'return','回到'+people[prev.id].name) :
-          tool('arrow-left','返回首页','home','<span>再见，余笙</span>')}
+          tool('arrow-left','回到书桌','home','<span>书桌</span>')}
+        ${cfg.styled?'<span class="rd-medium">'+medium[id]+'</span>':''}
         <div class="rd-tools">${prev ? tool('x','合上书','home') : ''}${volume()}${tool('type','阅读设置','settings')}</div>
       </div>
       <div class="rd-scroll" tabindex="-1"><article class="rd-page">
@@ -210,7 +295,8 @@
           <div class="rd-chapter">${chapterLabel(pageData.chapter)} · ${chapter.title}</div>
           <h1>${person.name}</h1>
         </header>`:''}
-        <div class="rd-prose"><div class="rd-when"><time>${escape(date)}</time><i></i>${escape(pageData.place)}</div>${prose}</div>
+        <div class="rd-prose">${cfg.styled?'<div class="rd-imprint">'+medium[id]+'</div>':''}<div class="rd-when"><time>${escape(date)}</time><i></i>${escape(pageData.place)}</div>${prose}</div>
+        <button data-do="home" type="button" class="rd-hint" hidden></button>
         ${atEnd ? '<div class="rd-final">终</div>' : ''}
       </article></div>
       <div class="rd-nav">
@@ -222,9 +308,11 @@
     root().scrollTop=0;
     window.scrollTo(0,0);
     const scroller=root().querySelector('.rd-scroll');
+    showHint();
     reveal();
     scroller.focus({preventScroll:true});
     const el=spot && root().querySelector(spot.anchor);
+    if (spot?.ink && el?.nextElementSibling?.matches('.rd-traces')) el.nextElementSibling.open=true;
     if (spot?.end) scroller.scrollTop=scroller.scrollHeight;
     else if (el) {
       const b=el.getBoundingClientRect();
@@ -250,7 +338,46 @@
     if (!d) return;
     if (d.clue && !opened.has(d.to)) return visit(el);
     notice(d);
+    if (found(d.to)) return examine(d.to,()=>choices(d,el));
     window.beforeReading(d.to,()=>choices(d,el));
+  }
+  function examine(pid,continueReading) {
+    if(!found(pid)) return;
+    const dialog=document.getElementById('evidence');
+    if(dialog.open) return;
+    const stage=dialog.querySelector('.evidence-stage');
+    const leave=dialog.querySelector('.evidence-close'), enter=dialog.querySelector('.evidence-enter');
+    const {label,mount}=props[pid];
+    let cleanup,after;
+    dialog.setAttribute('aria-label',label);
+    dialog.dataset.item=pid;
+    leave.innerHTML=icon('x');
+    leave.onclick=()=>dialog.close();
+    enter.hidden=true;
+    enter.onclick=()=>{
+      if(!opened.has(pid)) return;
+      after=continueReading || (()=>start(pid));
+      dialog.close();
+    };
+    dialog.onclose=()=>{
+      cleanup?.();
+      stage.replaceChildren();
+      if(root().hidden && opened.has(pid)) window.showHome();
+      root().querySelector('.rd-scroll')?.rescan?.();
+      after?.();
+    };
+    dialog.showModal();
+    dialog.scrollTop=0;
+    cleanup=window[mount](stage,()=>{
+      if (!dialog.open || !enter.hidden) return;
+      opened.add(pid);
+      save();
+      enter.innerHTML='跟'+people[pid].name+'走'+icon('arrow-right',17);
+      enter.hidden=false;
+      root().querySelectorAll('[data-link]').forEach(el=>{
+        if (doors[id][el.dataset.link].to===pid) el.title='读'+people[pid].name+'的故事';
+      });
+    });
   }
   function shadow(off,go) {
     openSheet('','<div class="rd-desk"><button type="button" class="rd-lamp" title="关灯" aria-label="关灯"><img src="景/banker.webp" alt=""></button><div class="rd-blank" role="img" aria-label="空白牌"></div></div>');
@@ -260,9 +387,11 @@
   function choices(d,el){
     const {name}=people[d.to];
     pending={d,el};
-    openSheet(name,`<div class="rd-choices">
+    const ink=d.to==='linyisheng';
+    openSheet(name,`${ink ? '<p class="rd-call">「再讲一遍，哪个笙？」</p>' : ''}<div class="rd-choices">
       <button data-do="here">读${name}此刻的故事${icon('arrow-right',17)}</button>
       <button data-do="begin">从第一章读起${icon('arrow-right',17)}</button></div>`);
+    if (ink) sheet.classList.add('rd-lit');
   }
   function follow(here) {
     const {d,el}=pending;
@@ -336,19 +465,28 @@
     sheet.querySelector('.rd-settings').innerHTML = `
       <div><span>字号</span>${tool('minus','减小字号','smaller')}<output>${cfg.size}</output>${tool('plus','增大字号','bigger')}</div>
       <div><span>字体</span>${press('serif','宋体',cfg.face==='serif')}${press('sans','黑体',cfg.face==='sans')}</div>
-      <div><span>纸色</span>${press('night','墨色',!cfg.paper)}${press('day','暖白',cfg.paper)}</div>`;
+      <div><span>纸色</span>${press('night','墨色',!cfg.paper)}${press('day','暖白',cfg.paper)}</div>
+      <div><span>版式</span>${press('styled','随人物',cfg.styled)}${press('uniform','统一',!cfg.styled)}</div>
+      <div><span>页边笔迹</span>${press('notes','显示',cfg.notes)}${press('clean','收起',!cfg.notes)}</div>`;
     sheet.querySelector('[data-do=smaller]').disabled = cfg.size<=16;
     sheet.querySelector('[data-do=bigger]').disabled = cfg.size>=27;
   }
   function apply(action) {
+    remember();
+    const pos=last;
+    const top=sheet.scrollTop;
+    const hint=root().querySelector('.rd-hint').hidden?'':deskHint;
     if (action==='smaller' || action==='bigger') cfg.size = Math.min(27, Math.max(16,cfg.size+(action==='bigger'?1:-1)));
     if (['serif','sans'].includes(action)) cfg.face = action;
     if (['day','night'].includes(action)) cfg.paper = action==='day';
-    root().dataset.paper = cfg.paper?'day':'night';
-    root().dataset.face = cfg.face;
-    root().style.setProperty('--rd-size',cfg.size+'px');
-    displaySettings();
-    sheet.querySelector('[data-do="'+action+'"]').focus();
+    if (['styled','uniform'].includes(action)) cfg.styled=action==='styled';
+    if (['notes','clean'].includes(action)) cfg.notes=action==='notes';
+    try { localStorage.setItem(settingsKey,JSON.stringify(cfg)); } catch {}
+    render(id,index,pos && !pos.first ? {anchor:'#'+pos.node,rel:pos.rel,end:pos.end} : null);
+    showHint(hint);
+    settings();
+    sheet.scrollTop=top;
+    sheet.querySelector('[data-do="'+action+'"]').focus({preventScroll:true});
   }
   function navigate(action, el) {
     if (action==='close') return dismiss();
@@ -359,6 +497,7 @@
       return;
     }
     if (action==='meet') return offer(el);
+    if (action==='turned') return turned(el);
     if (sheet && pending && ['begin','here'].includes(action)) return follow(action==='here');
     if (sheet) return apply(action);
     if (action==='return' && trail.length) {
@@ -381,5 +520,5 @@
       navigate(e.key==='ArrowLeft'?'prev':'next');
     }
   });
-  window.reader = {start,unlocked,bookmark,resume,visit,shadow,missing:()=>clues.find(c=>!seen.has(c))};
+  window.reader = {start,unlocked,bookmark,resume,visit,shadow,found,examine,missing:()=>clues.find(c=>!seen.has(c))};
 })();

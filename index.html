@@ -16,7 +16,7 @@
     @media(prefers-reduced-motion:reduce){#curtain i:after{animation:none}}
   </style>
   <link rel="preload" href="names.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="story.js?v=20261218f" as="script">
+  <link rel="preload" href="story.js?v=20261218g" as="script">
 </head>
 <body>
   <div id="curtain" role="status"><b>再见<em>，</em>余笙</b><i></i><button type="button" hidden>重新加载</button></div>
@@ -39,8 +39,11 @@
     })();
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
-  <link rel="stylesheet" href="home.css?v=20261218f">
-  <link rel="stylesheet" href="reader.css?v=20261218f">
+  <link rel="stylesheet" href="home.css?v=20261218g">
+  <link rel="stylesheet" href="reader.css?v=20261218g">
+  <link rel="stylesheet" href="voices.css?v=20261218g">
+  <link rel="stylesheet" href="monitor.css?v=20261218g">
+  <link rel="stylesheet" href="contract.css?v=20261218g">
   <main id="home">
     <div class="sky">
       <img class="panes" src="景/window.webp" fetchpriority="high" width="5120" height="776"
@@ -53,6 +56,12 @@
     <button id="sound" type="button" aria-label="环境声"></button>
     <button type="button" id="resume" hidden></button>
     <button type="button" id="lamp-switch" aria-label="台灯" title="关灯" aria-pressed="true"></button>
+    <button type="button" data-prop="houjianping" title="车库监控" aria-label="车库监控" hidden>
+      <span class="replay-box"><i>12:10</i><b></b></span>
+    </button>
+    <button type="button" data-prop="shenrong" title="通道审批单" aria-label="通道审批单" hidden>
+      <span class="folio"><b>澜庭</b><i></i></span>
+    </button>
     <section class="night" aria-labelledby="title">
       <div class="opening">
         <div class="date">序章<i></i>江澜市 · 梧桐路<i></i><span>十月十五日　凌晨三点</span><time datetime="2026-10-15T03:00">10 月 15 日　03:00</time></div>
@@ -74,6 +83,11 @@
     <noscript>请开启 JavaScript 后阅读。</noscript>
   </main>
   <main id="reader" hidden></main>
+  <dialog id="evidence">
+    <button class="evidence-close" type="button" aria-label="放回桌上" title="放回桌上" autofocus></button>
+    <div class="evidence-stage"></div>
+    <footer aria-live="polite"><button type="button" class="evidence-enter" hidden></button></footer>
+  </dialog>
   <dialog id="inn" aria-labelledby="inn-name">
     <button type="button" id="leave" aria-label="离开旅馆" title="离开旅馆">×</button>
     <h2 id="inn-name">陆海旅馆</h2>
@@ -93,7 +107,7 @@
       <h3>阅读提醒</h3>
       <p>部分章节涉及自伤、疾病与死亡，请酌情阅读。</p>
       <h3>本地记录</h3>
-      <p>本页只在当前浏览器保存一枚自动更新的书签、已经相识的人和几处相遇，不保存切换历史。清除网站数据或更换设备后，记录可能丢失。</p>
+      <p>本页只在当前浏览器保存一枚自动更新的书签、阅读设置，以及相识、物件和页边笔迹的开启情况。不会保存切换历史。清除网站数据或更换设备后，记录可能丢失。</p>
       <h3>窗外</h3>
       <p>默认是江澜的天气。选择附近天气时，浏览器会请求定位，仅将取到小数点后一位的经纬度发给 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> 查询天气。本页不保存位置。天气数据按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> 授权，转为画面与环境声。</p>
       <button id="local-weather" type="button" aria-pressed="false" title="切换附近天气">附近天气</button>
@@ -106,12 +120,14 @@
       <div id="copied" role="status"></div>
     </div>
   </dialog>
-  <script src="story.js?v=20261218f"></script>
-  <script src="sound.js?v=20261218f"></script>
-  <script src="icons.js?v=20261218f"></script>
-  <script src="reader.js?v=20261218f"></script>
-  <script src="desk.js?v=20261218f"></script>
-  <script src="weather.js?v=20261218f"></script>
-  <script src="home.js?v=20261218f" onerror="window.deskFailed()"></script>
+  <script src="story.js?v=20261218g"></script>
+  <script src="sound.js?v=20261218g"></script>
+  <script src="icons.js?v=20261218g"></script>
+  <script src="monitor.js?v=20261218g"></script>
+  <script src="contract.js?v=20261218g"></script>
+  <script src="reader.js?v=20261218g"></script>
+  <script src="desk.js?v=20261218g"></script>
+  <script src="weather.js?v=20261218g"></script>
+  <script src="home.js?v=20261218g" onerror="window.deskFailed()"></script>
 </body>
 </html>

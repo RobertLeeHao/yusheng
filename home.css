@@ -41,6 +41,47 @@ button:disabled {cursor:default}
 .worktop {height:calc(100% - var(--sill) + 1px);bottom:0;left:50%;transform:translateX(-50%)}
 .sky .lamp {height:66%;left:8.5%;top:63%;transform:translate(-50%,-50%);z-index:1}
 #lamp-switch {position:absolute;z-index:3;touch-action:manipulation}
+#home [data-prop] {position:absolute;z-index:3;top:55%;right:4%;width:min(14vw,21svh);
+  aspect-ratio:1.4;min-width:54px;min-height:44px;display:grid;place-items:center;
+  filter:drop-shadow(4px 6px 3px #090e0dbf);touch-action:manipulation}
+#home [data-prop=shenrong] {top:79%;left:9%;right:auto;transform:rotate(11deg)}
+.replay-box {position:relative;width:96%;height:90%;border:3px ridge #82715c;background:#484238;
+  display:flex;align-items:center;padding:4%;gap:5%;border-radius:6px;transform:rotate(-5deg)}
+.replay-box i {width:78%;height:100%;background:repeating-linear-gradient(#133632 0 2px,#1e4741 2px 3px);
+  border-radius:15%;display:grid;align-items:center;color:#cde7c7;text-shadow:0 0 5px #72ed85;
+  box-shadow:inset 1px 2px 5px black;font:14px monospace}
+.replay-box b {width:15%;aspect-ratio:1;border:2px solid #937d58;border-radius:50%;background:#181e1e}
+.folio {position:relative;display:block;width:90%;height:83%;background:var(--stock);border:2px solid #d9c69b;
+  box-shadow:2px 3px #706546,2px 5px #d9c69b;color:#2a3933;font:14px var(--serif)}
+.folio:before {content:"";position:absolute;inset:42% 12% 8%;
+  background:repeating-linear-gradient(#6b6949 0 1px,transparent 1px 6px)}
+.folio i {position:absolute;bottom:7%;right:11%;width:28%;aspect-ratio:1;border:3px double #ae361b;border-radius:50%}
+#home.dark [data-prop] {filter:brightness(.83) drop-shadow(4px 6px 4px #090e0dbf)}
+#home:has([data-prop=houjianping]:not([hidden])) .still-life svg:first-child,
+#home:has([data-prop=shenrong]:not([hidden])) .still-life svg+svg {visibility:hidden}
+#home.inspecting [data-prop] {visibility:hidden}
+@media(max-aspect-ratio:1/1) {
+  #home [data-prop],#home [data-prop=shenrong] {width:min(18vw,10.4svh);top:48.3%;right:8%}
+  #home [data-prop=shenrong] {top:48.5%;left:24%}
+  .replay-box i,.folio {font-size:10px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:575px) {
+  #home [data-prop] {top:50%;right:2%}
+  #home [data-prop=shenrong] {left:3%;top:78%}
+  .replay-box i,.folio {font-size:10px}
+}
+#preview[data-person=linyisheng] .bio p {white-space:pre-line}
+#evidence {padding:42px 0 12px;width:min(540px,94vw);max-width:94vw;max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  background:#1b2d2b;border:1px solid #817457;border-radius:7px;color:#f5e8c9;overscroll-behavior:contain}
+#evidence::backdrop {background:#030c0dd4}
+#evidence[data-item=shenrong] {background:#342319 url("景/writing.webp") center top / auto 130%}
+.evidence-close {position:absolute;top:0;right:2px;width:44px;height:44px;display:grid;place-items:center;z-index:1}
+.evidence-enter {display:flex;margin:7px auto;align-items:center;gap:8px;font:18px var(--serif);
+  color:#ffe0ab;min-height:44px;text-shadow:0 1px 4px #231600;border-bottom:1px solid #cfab77}
+#reader .rd-call {font:17px/1.7 var(--serif);margin:8px 0 16px}
+@media(max-height:470px) {
+  #evidence {width:min(390px,92vw);padding-top:35px}
+}
 .sky .lamp,.sky .worktop,.sky .plan,.still-life,.table {transition:filter .45s ease}
 #home.dark .sky .lamp {filter:brightness(.36) saturate(.28) hue-rotate(35deg)}
 #home.dark .worktop,#home.dark .plan,#home.dark .still-life {filter:brightness(.52) saturate(.48)}
@@ -124,20 +165,20 @@ button:disabled {cursor:default}
 .opening,.cast h2 {transition:opacity .18s}
 .sky {transition:filter .32s}
 .inspecting .opening {opacity:0;pointer-events:none}
-#home:not(.dark) #fan [data-id=adong]>*,
-#home:not(.dark) #fan [data-id=adong]:after,
-#home:not(.dark) #preview[data-person=adong] :is(.bio,.obverse)>*,
-#home:not(.dark) #preview[data-person=adong] .pick {visibility:hidden}
-#home:not(.dark) #preview[data-person=adong] :is(.bio,.obverse) {background:var(--stock)}
-#home.dark #preview[data-person=adong] :is(.bio,.obverse),
-#home.dark #fan [data-id=adong] {background:#10302d;color:#a2ffce}
-#home.dark #preview[data-person=adong] :is(h3,p,small,b),#home.dark #fan [data-id=adong] b {
+#home:not(.dark) #fan [data-id=linyisheng]>*,
+#home:not(.dark) #fan [data-id=linyisheng]:after,
+#home:not(.dark) #preview[data-person=linyisheng] :is(.bio,.obverse)>*,
+#home:not(.dark) #preview[data-person=linyisheng] .pick {visibility:hidden}
+#home:not(.dark) #preview[data-person=linyisheng] :is(.bio,.obverse) {background:var(--stock)}
+#home.dark #preview[data-person=linyisheng] :is(.bio,.obverse),
+#home.dark #fan [data-id=linyisheng] {background:#10302d;color:#a2ffce}
+#home.dark #preview[data-person=linyisheng] :is(h3,p,small,b),#home.dark #fan [data-id=linyisheng] b {
   color:#acffd7;text-shadow:0 0 10px #61fdad73}
-#home.dark #preview[data-person=adong] .pick {background:#173b32;color:#a6ffd2;border:1px solid #86e9b78f}
-#home.dark :is(#preview[data-person=adong],#fan [data-id=adong]) img {
+#home.dark #preview[data-person=linyisheng] .pick {background:#173b32;color:#a6ffd2;border:1px solid #86e9b78f}
+#home.dark :is(#preview[data-person=linyisheng],#fan [data-id=linyisheng]) img {
   mix-blend-mode:normal;filter:brightness(0) invert(1) sepia(.6) hue-rotate(88deg) drop-shadow(0 0 4px #61fdad73)}
 @media(prefers-reduced-motion:no-preference){
-  #home.dark #preview[data-person=adong] .bio>* {animation:develop .7s ease-out}
+  #home.dark #preview[data-person=linyisheng] .bio>* {animation:develop .7s ease-out}
   @keyframes develop {from{opacity:0;filter:blur(4px)} to{opacity:1;filter:none}}
 }
 .inspecting .sky {filter:brightness(.58)}

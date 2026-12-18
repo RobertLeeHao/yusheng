@@ -1,0 +1,153 @@
+.cctv {
+  --phosphor:#e2eed4;
+  --ochre:#deaf71;
+  width:100%;
+  box-sizing:border-box;
+  color:var(--phosphor);
+  font:16px/1.55 var(--serif,serif);
+  text-align:center;
+  isolation:isolate;
+}
+.cctv * {box-sizing:border-box}
+.cctv-frame {
+  padding:clamp(7px,2.2%,13px);
+  background:linear-gradient(#121a19,#233333 82%,#4f635d);
+  border-radius:7px;
+  border:1px solid #0e191b;
+  box-shadow:0 1px #72817a,0 -1px #18211f,inset 0 2px 6px #020c0db5;
+}
+.cctv-glass {
+  position:relative;
+  overflow:hidden;
+  background:#0f2327;
+  border-radius:4% / 7%;
+  box-shadow:0 0 0 3px #091516;
+}
+.cctv-glass:after {
+  position:absolute;
+  content:"";
+  inset:0;
+  pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,#091b231f 2px 3px),
+    radial-gradient(ellipse at 50% 46%,transparent 45%,#08151766 90%,#030f12c2);
+  box-shadow:inset 0 0 15px #031115aa;
+}
+.cctv .cctv-film {display:block;width:100%;height:auto}
+.cctv-stamp,.cctv-loc {
+  position:absolute;
+  z-index:1;
+  color:var(--phosphor);
+  text-shadow:1px 1px 3px #021115;
+  font:600 14px/1.2 ui-monospace,'Courier New',monospace;
+  pointer-events:none;
+  top:6%;
+}
+.cctv-stamp {display:flex;gap:.65em;left:4%}
+.cctv-loc {right:4%;font:14px/1.2 var(--sans,sans-serif)}
+.cctv-bar {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin:11px 2px 0;
+  padding:0 4px;
+}
+.cctv .cctv-play {
+  width:45px;
+  height:45px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  padding:0;
+  background:linear-gradient(#4f6962,#284341);
+  border:1px solid #101c1c;
+  box-shadow:inset 0 1px #84948a,inset 0 -2px #25302f,0 2px 2px #081918;
+  border-radius:5px;
+  color:var(--phosphor);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.cctv .cctv-play:active {transform:translateY(1px);box-shadow:inset 0 1px 5px #0008}
+.cctv-play[data-playing=true] i {width:14px;height:16px;border-inline:4px solid currentColor}
+.cctv-play[data-playing=false] i {height:0;width:0;border:9px solid transparent;border-left:15px solid currentColor;margin-right:-12px}
+.cctv-scale {
+  position:relative;
+  flex:1;
+  min-width:60px;
+  height:48px;
+  color:var(--ochre);
+}
+.cctv-scale:before,.cctv-scale:after {
+  position:absolute;
+  content:"";
+  left:12px;
+  right:11px;
+  bottom:6px;
+  height:6px;
+  background:repeating-linear-gradient(90deg,#8fa296 0 1px,transparent 1px calc(100% / 30));
+  opacity:.78;
+}
+.cctv-scale:after {
+  height:10px;
+  background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px calc(100% / 6));
+}
+.cctv input.cctv-seek {
+  -webkit-appearance:none;
+  appearance:none;
+  cursor:ew-resize;
+  touch-action:none;
+  display:block;
+  position:relative;
+  z-index:1;
+  width:100%;
+  height:48px;
+  margin:0;
+  padding:0 0 9px;
+  border:0;
+  background:transparent;
+  --groove:linear-gradient(#071311 0 64%,#5c6b60 92%);
+  --slider:linear-gradient(90deg,#6c522f,#a07c46 9%,#c5a672 37%,#372d22 46%,#302e24 54%,#f2dea7 58%,#9d8157 91%,#6c5f49);
+}
+.cctv-seek::-webkit-slider-runnable-track {height:7px;border-radius:3px;background:var(--groove)}
+.cctv-seek::-moz-range-track {height:7px;border-radius:3px;background:var(--groove)}
+.cctv-seek::-webkit-slider-thumb {
+  -webkit-appearance:none;
+  height:26px;width:24px;
+  margin-top:-10px;
+  background:var(--slider);
+  border:1px solid #241e19;
+  border-radius:4px;
+  box-shadow:0 2px 3px #071813;
+}
+.cctv-seek::-moz-range-thumb {
+  height:24px;width:22px;
+  background:var(--slider);
+  border:1px solid #241e19;
+  border-radius:4px;
+  box-shadow:0 2px 3px #071813;
+}
+.cctv button:focus-visible,.cctv input:focus-visible {outline:2px solid var(--ochre);outline-offset:2px}
+.cctv-speaker {
+  width:38px;
+  height:26px;
+  background:repeating-linear-gradient(90deg,#091917 0 3px,#577266 3px 4px,transparent 4px 7px);
+}
+.cctv-words {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:12px 0 7px;
+  color:#eee1c4;
+  font-size:18px;
+}
+.cctv-words span {white-space:nowrap}
+.cctv-solved .cctv-words {color:#ffdfa6}
+@media(max-width:390px) {
+  .cctv-stamp,.cctv-loc {font-size:12px}
+  .cctv-words {font-size:16px}
+  .cctv-speaker {display:none}
+}
+@media(max-height:550px) and (orientation:landscape) {
+  .cctv-frame {width:min(100%,max(270px,77dvh));margin:auto;padding:6px}
+  .cctv-bar {margin-top:4px}
+  .cctv-words {padding:4px 0;font-size:16px}
+}
