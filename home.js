@@ -200,7 +200,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=axes6';
+      script.src='deck.js?v=screen7';
       document.body.append(script);
     }
   }
