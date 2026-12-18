@@ -18,12 +18,14 @@
   const fan = $('fan'), preview = $('preview');
   const lamp=$('lamp-switch'), shade=document.querySelector('.sky .lamp');
   function alignLamp(){
+    if ($('home').classList.contains('deck-ready')) return;
     const box=shade.getBoundingClientRect(), home=$('home').getBoundingClientRect();
     const left=Math.max(0,box.left-home.left+.22*box.width);
     Object.assign(lamp.style,{left:left+'px',top:(box.top-home.top+.15*box.height)+'px',
       width:Math.max(44,box.left-home.left+.79*box.width-left)+'px',height:Math.max(44,.32*box.height)+'px'});
   }
   new ResizeObserver(alignLamp).observe($('home'));
+  window.alignDeskLamp=alignLamp;
   shade.addEventListener('load',alignLamp);
   const lit=()=>lamp.getAttribute('aria-pressed')==='true';
   function toggleLamp(){
@@ -198,7 +200,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=objects2';
+      script.src='deck.js?v=desk3d1';
       document.body.append(script);
     }
   }

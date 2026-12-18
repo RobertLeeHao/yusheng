@@ -85,14 +85,13 @@ button:disabled {cursor:default}
 @media(max-height:470px) {
   #evidence {width:min(390px,92vw);padding-top:35px}
 }
-.sky .lamp,.sky .worktop,.sky .plan,.still-life,.table {transition:filter .45s ease}
+.sky .lamp,.sky .worktop,.still-life,.table {transition:filter .45s ease}
 #home.dark .sky .lamp {filter:brightness(.36) saturate(.28) hue-rotate(35deg)}
-#home.dark .worktop,#home.dark .plan,#home.dark .still-life {filter:brightness(.52) saturate(.48)}
+#home.dark .worktop,#home.dark .still-life {filter:brightness(.52) saturate(.48)}
 #home.dark .table {filter:brightness(.84) saturate(.76)}
 #home.dark .sky:after {background:linear-gradient(to top,#0b172888,transparent 57%)}
-@media(prefers-reduced-motion:reduce){.sky .lamp,.sky .worktop,.sky .plan,.still-life,.table {transition:none}}
+@media(prefers-reduced-motion:reduce){.sky .lamp,.sky .worktop,.still-life,.table {transition:none}}
 .sky .panes {opacity:.83}
-.sky .plan {height:47%;left:92%;top:86%;transform:translate(-50%,-50%) rotate(13deg);filter:drop-shadow(6px 9px 6px #0b0f0c99)}
 .sky::after {content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   box-shadow:inset 0 -50px 84px #02080682,inset 0 0 80px #05100f85}
 #home[data-period=dusk] .panes {filter:sepia(.86) hue-rotate(-34deg) saturate(1.95) brightness(1.5)}
@@ -113,14 +112,12 @@ button:disabled {cursor:default}
 #weather-state {font-size:14px}
 @media (max-aspect-ratio: 7/5) {
   .sky .lamp {height:60%;left:5%}
-  .sky .plan {height:39%;left:95%}
 }
 @media (max-aspect-ratio:1/1) {
   /* Offset the window by its painted mullion, which scales with image height. */
   .sky {--sill:48%;--anchor:min(94%,max(207px,34.5svh))}
   .sky .panes {opacity:.7}
   .sky .lamp {height:32%;left:0%;top:56%}
-  .sky .plan {height:34%;left:98%;top:91%}
 }
 .desk-bar {
   position:absolute;inset:0 0 auto;z-index:6;pointer-events:none;
@@ -311,13 +308,13 @@ button:disabled {cursor:default}
 #home.deck-loading #fan {visibility:hidden}
 #home:not(.deck-ready) #fan {transform:perspective(1500px) rotateX(36deg)}
 #home.deck-ready #fan {top:0;height:100%}
-#home.deck-ready .still-life,#home.deck-ready [data-prop]>* {visibility:hidden}
+#home.deck-ready .sky :is(.still-life,.lamp,.worktop),#home.deck-ready [data-prop]>* {visibility:hidden}
 #home.deck-ready button[data-prop] {
   inset:var(--py) auto auto var(--px);width:var(--pw);height:var(--ph);
   min-width:44px;min-height:44px;transform:translate(-50%,-50%);filter:none
 }
 #home.deck-ready button[data-prop]:hover {outline:1px solid #fce1a597;outline-offset:4px}
-#fan canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.desk-scene {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 #home.deck-ready #fan button {
   left:0;top:0;opacity:0;transform-origin:0 0;transform:var(--projection);
   transition:none;animation:none;filter:none
@@ -526,6 +523,9 @@ button:disabled {cursor:default}
 }
 @media(min-aspect-ratio:1/1) and (max-width:1130px) and (min-height:576px) {
   .opening {margin-left:12%}
+}
+@media(min-aspect-ratio:1/1) {
+  #home:not(.bookmarked) .opening {margin-left:max(18%,calc(env(safe-area-inset-left) + 48px))}
 }
 @media(prefers-reduced-motion:reduce) {
   .opening,.cast h2,.sky {transition:none}

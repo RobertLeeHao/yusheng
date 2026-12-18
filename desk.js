@@ -57,7 +57,6 @@
     if(id==='shenrong' && n>=9) b='pen';
     if(id==='qianyan' && n>=13) b='key';
     root.dataset.person=id;
-    root.querySelector('.plan').hidden=!['yusheng','zhouhan','houjianping','shenrong'].includes(id);
     stage.style.setProperty('--angle',(Object.keys(base).indexOf(id)%5*7-12)+'deg');
     stage.innerHTML=[a,b].filter(Boolean).map((item,i)=>`<svg data-object="${item}" viewBox="0 0 120 100" stroke="#211d17" stroke-width="1.5">${i?'':defs}${art[item]}</svg>`).join('');
   };
