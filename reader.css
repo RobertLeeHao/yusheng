@@ -49,9 +49,10 @@
 #reader .rd-listen,#reader .rd-playbar {display:flex;align-items:center}
 #reader .rd-listen button {min-width:44px;gap:6px}
 #reader .rd-listen:has(.rd-playbar:not([hidden])) [data-do=listen] {color:var(--rd-red)}
-#reader .rd-tts-error:not(:empty) {position:absolute;bottom:calc(66px + env(safe-area-inset-bottom));left:50%;
+#reader .rd-tts-error {position:absolute;bottom:calc(66px + env(safe-area-inset-bottom));left:50%;
   transform:translateX(-50%);width:max-content;max-width:90%;padding:8px 14px;background:var(--rd-pop);
   color:var(--rd-ink);font-size:14px;border:1px solid var(--rd-line);z-index:2}
+#reader .rd-tts-error:empty {display:none}
 #reader .reading-aloud {outline:3px solid transparent;background:color-mix(in srgb,var(--rd-soft) 10%,transparent);
   box-shadow:-3px 0 var(--v-accent,var(--rd-red));transition:background .2s}
 @media(max-width:480px){

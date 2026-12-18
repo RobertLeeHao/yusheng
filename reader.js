@@ -440,8 +440,8 @@
         <button data-do="home" type="button" class="rd-hint" hidden></button>
         ${atEnd ? '<div class="rd-final">终</div>' : ''}
       </article></div>
+      <div class="rd-tts-error" role="status"></div>
       <div class="rd-nav">
-        <div class="rd-tts-error" role="status"></div>
         ${n ? tool('chevron-left','上一页','prev','上一页') : ''}
         <div class="rd-listen">
           ${tool('headphones','听书','listen','<span>听书</span>')}
