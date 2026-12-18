@@ -220,7 +220,7 @@
     if (!$('deck-source')) {
       const script=document.createElement('script');
       script.id='deck-source';
-      script.src='deck.js?v=ink9';
+      script.src='deck.js?v=motion10';
       document.body.append(script);
     }
   }
