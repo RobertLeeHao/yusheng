@@ -216,6 +216,32 @@
   };
   $('note-close').onclick=()=>note.close();
   note.onclick=e=>{if (e.target===note) note.close()};
+  const tip=$('tip'), code=tip.dataset.code;
+  if (code) {
+    const link=note.querySelector('.author-tip'), image=$('tip-image');
+    const download=$('tip-save'), retry=$('tip-retry');
+    link.insertAdjacentHTML('afterbegin',icon('heart',17));
+    link.hidden=false;
+    $('tip-close').innerHTML=icon('x');
+    $('tip-close').onclick=()=>tip.close();
+    tip.onclick=e=>{ if(e.target===tip) tip.close(); };
+    tip.onclose=()=>$('reader').querySelector('.rd-scroll')?.rescan?.();
+    download.href=code;
+    function loadTip(){
+      retry.hidden=download.hidden=true;
+      image.hidden=false;
+      image.src=code;
+    }
+    image.onload=()=>{download.hidden=false};
+    image.onerror=()=>{image.hidden=download.hidden=true;retry.hidden=false};
+    retry.onclick=loadTip;
+    document.addEventListener('click',e=>{
+      if (!e.target.closest('.author-tip') || tip.open) return;
+      if (!image.naturalWidth) loadTip();
+      tip.showModal();
+      tip.scrollTop=0;
+    });
+  }
   $('copy-email').onclick=async()=>{
     try {
       await navigator.clipboard.writeText(email.textContent);

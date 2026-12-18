@@ -308,6 +308,10 @@
     root().scrollTop=0;
     window.scrollTo(0,0);
     const scroller=root().querySelector('.rd-scroll');
+    if (atEnd) {
+      const support=document.querySelector('#note .author-tip:not([hidden])');
+      if(support) scroller.querySelector('.rd-final').append(support.cloneNode(true));
+    }
     showHint();
     reveal();
     scroller.focus({preventScroll:true});

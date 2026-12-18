@@ -40,7 +40,7 @@
     })();
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
-  <link rel="stylesheet" href="home.css?v=20261218h">
+  <link rel="stylesheet" href="home.css?v=tip1">
   <link rel="stylesheet" href="reader.css?v=20261218j">
   <link rel="stylesheet" href="voices.css?v=20261218h">
   <link rel="stylesheet" href="monitor.css?v=20261218h">
@@ -103,6 +103,7 @@
       <button type="button" id="note-close" aria-label="关闭作品说明" title="关闭" autofocus></button>
       <h2 id="note-title">作品说明</h2>
       <p>《再见，余笙》是「各执一页」的第一个故事。你读到的是试读版，故事还在修订中。</p>
+      <button type="button" class="author-tip" aria-haspopup="dialog" aria-controls="tip" hidden>赞赏作者</button>
       <h3>虚构声明</h3>
       <p>故事中的人物、机构与事件均为虚构，如有雷同，纯属巧合。涉及诊疗、办案等情节的描写仅为叙事需要，不构成专业建议。</p>
       <h3>阅读提醒</h3>
@@ -121,14 +122,25 @@
       <div id="copied" role="status"></div>
     </div>
   </dialog>
+  <dialog id="tip" aria-labelledby="tip-title" aria-describedby="tip-caption" data-code="景/alipay.png">
+    <div class="tip-page">
+      <button type="button" id="tip-close" aria-label="关闭赞赏" title="关闭" autofocus></button>
+      <h2 id="tip-title">赞赏作者</h2>
+      <p>谢谢你来过江澜。</p>
+      <img id="tip-image" width="688" height="688" alt="《再见，余笙》作者的支付宝收款码">
+      <p id="tip-caption">支付宝扫码 · 金额随意</p>
+      <a id="tip-save" download="各执一页-支付宝.png">保存收款码</a>
+      <button type="button" id="tip-retry" hidden>重新加载收款码</button>
+    </div>
+  </dialog>
   <script src="story.js?v=20261218j"></script>
   <script src="sound.js?v=20261218j"></script>
-  <script src="icons.js?v=20261218h"></script>
+  <script src="icons.js?v=tip1"></script>
   <script src="monitor.js?v=20261218h"></script>
   <script src="contract.js?v=20261218h"></script>
-  <script src="reader.js?v=20261218j"></script>
+  <script src="reader.js?v=tip1"></script>
   <script src="desk.js?v=20261218h"></script>
   <script src="weather.js?v=20261218h"></script>
-  <script src="home.js?v=20261218h" onerror="window.deskFailed()"></script>
+  <script src="home.js?v=tip1" onerror="window.deskFailed()"></script>
 </body>
 </html>

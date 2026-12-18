@@ -142,6 +142,34 @@ button:disabled {cursor:default}
 #note button {width:44px;height:44px;display:grid;place-items:center;flex:none}
 #note button:hover {color:#9c3c26}
 #note-close {position:absolute;top:10px;right:10px}
+#note .author-tip,#reader .rd-final .author-tip {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:max-content;min-height:44px;font:16px var(--serif);color:#873421
+}
+#reader .rd-final .author-tip {margin:18px auto 0;padding:0 14px;color:var(--rd-soft)}
+#reader .rd-final .author-tip:hover {color:var(--rd-red)}
+.author-tip:hover svg {fill:currentColor}
+#tip {
+  color-scheme:light;background:var(--stock);color:#203632;text-align:center;
+  width:min(334px,92vw);max-height:90vh;max-height:90dvh;overscroll-behavior:contain;
+  padding:0;border:1px solid #c4aa79;border-radius:6px;font:16px/1.6 var(--serif)
+}
+#tip::backdrop {background:#030e0dd9}
+.tip-page {position:relative;outline:1px solid #b8a475;outline-offset:-8px;padding:28px 20px 15px}
+#tip-close {position:absolute;right:10px;top:10px;width:44px;height:44px;display:grid;place-items:center}
+#tip-title {margin:0 30px;font:normal 30px/1.3 var(--brush)}
+#tip p {margin:6px 0}
+#tip-image {display:block;width:min(215px,100%);height:auto;aspect-ratio:1;margin:18px auto 14px;
+  image-rendering:pixelated;user-select:auto;-webkit-touch-callout:default}
+#tip-caption {font:15px/1.6 var(--sans)}
+#tip-save,#tip-retry {display:inline-flex;align-items:center;min-height:44px;color:#873421;text-underline-offset:4px;font:15px var(--serif)}
+@media(max-height:490px) and (min-width:540px) {
+  #tip {width:min(496px,94vw)}
+  .tip-page {display:grid;grid-template-columns:172px 1fr;column-gap:12px;padding:26px 19px 18px;align-items:center}
+  #tip-image {grid-column:1;grid-row:1/5;margin:0;width:172px}
+  #tip-title,#tip p,#tip-save,#tip-retry {grid-column:2;justify-self:center}
+  #tip-title {font-size:24px}
+}
 .contact {display:flex;align-items:center;justify-content:space-between;margin-right:-9px}
 #email {font:16px/1.6 var(--sans);color:inherit;text-underline-offset:4px;overflow-wrap:anywhere;user-select:text}
 #copied {font:14px/1.5 var(--serif);min-height:1.5em;color:#873421}
