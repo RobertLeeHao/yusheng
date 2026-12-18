@@ -304,7 +304,7 @@ button:disabled {cursor:default}
   color:#213b34;cursor:zoom-out;overflow:hidden;width:min(94dvw,92dvh,980px);max-width:none;max-height:none;
   border-radius:6px;outline:1px solid #b8a475;outline-offset:-8px}
 #illustration::backdrop {background:#030909e8}
-#illustration img {display:block;width:100%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}
+#illustration img {display:block;width:100%;padding:7%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}
 #illustration button {position:absolute;right:7px;top:7px;width:44px;height:44px;display:grid;place-items:center}
 #illustration button:focus-visible {outline-color:currentColor;outline-offset:-6px}
 
@@ -468,8 +468,6 @@ button:disabled {cursor:default}
   .opening h1 {font-size:87px;margin:9px 0 12px}
   .opening p {font-size:16px}
   .date {font-size:14px}
-  .turn {width:218px}
-  .bio p {font-size:15px}
   #preview {padding-top:8px}
   .cast h2 {font-size:18px}
 }
@@ -486,10 +484,6 @@ button:disabled {cursor:default}
 }
 @media (max-height:720px) and (min-aspect-ratio:1/1) {
   .opening h1 {font-size:75px;margin:6px 0}
-  .turn {width:194px}
-  .bio {padding:12px 18px}
-  .bio p {font-size:14px;line-height:1.6;margin-top:6px}
-  .bio h3 {font-size:28px}
   #fan .playing b {font-size:23px}
 }
 @media (max-aspect-ratio:1/1) {
@@ -511,7 +505,6 @@ button:disabled {cursor:default}
     animation:none
   }
   #preview {padding-top:max(10px,env(safe-area-inset-top))}
-  .turn {width:225px}
   .cast h2 {font-size:18px;bottom:calc(4% + env(safe-area-inset-bottom))}
 }
 @media(max-width:960px),(max-height:575px) {
@@ -535,7 +528,6 @@ button:disabled {cursor:default}
   #fan .playing b {font-size:16px}
   #fan button.reverse svg {width:72%;height:72%}
   #reader .rd-deal {--w:min(39vw,145px)}
-  .bio p {font-size:15px}
 }
 @media(max-width:380px) {
   .desk-bar {padding-inline:2%}
@@ -544,32 +536,17 @@ button:disabled {cursor:default}
   .opening h1 {font-size:55px}
   .opening p {font-size:14px}
   .date {font-size:12px}
-  .turn {width:216px}
 }
 @media(max-aspect-ratio:1/1) and (max-height:800px) {
   .opening {position:absolute;top:max(calc(env(safe-area-inset-top) + 52px),calc(24dvh - 104px))}
   #preview {gap:8px}
-  #preview .turn {width:213px;aspect-ratio:1/1.16}
-  #preview .bio {padding:14px 20px}
-  #preview .bio p {font-size:14px;margin-top:7px;line-height:1.6}
-  #preview .bio h3 {font-size:29px}
 }
 @media(max-aspect-ratio:1/1) and (max-height:690px) {
-  #preview .turn {width:252px;aspect-ratio:1.28}
-  #preview .bio p {margin-top:3px}
-  #preview .bio h3 {font-size:26px}
-  #preview .obverse img {width:53%}
   .opening h1 {font-size:50px;margin:4px 0 6px}
   .opening p {font-size:14px;line-height:1.7}
   .cast h2 {font-size:15px}
 }
-@media(max-aspect-ratio:1/1) and (max-height:600px) {
-  #preview .turn {width:min(230px,calc(100vw - 92px));aspect-ratio:1.42}
-  #preview .bio {display:block;padding:14px}
-  #preview .bio h3 {display:inline;font-size:22px}
-  #preview .bio small {display:inline;margin-left:8px}
-  #preview .bio p {font-size:13px;line-height:1.5}
-}
+
 @media(max-aspect-ratio:1/1) and (max-width:480px) {
   .opening h1 {font-size:49px}
 }
@@ -607,18 +584,9 @@ button:disabled {cursor:default}
   #fan button.reverse {padding:2px}
   .playing::after {inset:3px}
   #preview {padding-top:6px;gap:5px}
-  #preview .turn {width:325px;aspect-ratio:2.7}
-  #preview .bio {padding:12px 21px;display:block;text-align:center}
-  #preview .bio h3 {display:inline;font-size:22px}
-  #preview .bio small {display:inline;margin-left:10px}
-  #preview .bio p {font-size:13px;line-height:1.44;margin-top:4px}
-  #preview .pick,#preview .contents {min-height:35px;font-size:15px}
-  #preview .obverse img {width:auto;height:74%}
 }
 @media(max-height:400px) and (min-aspect-ratio:1/1) {
   .sky .lamp {left:5%;top:66%}
-  #preview .turn {width:min(340px,calc(100vw - 98px));aspect-ratio:3.25}
-  #preview .bio {padding:9px 20px}
 }
 @media(min-aspect-ratio:1/1) and (max-width:1130px) and (min-height:576px) {
   .opening {margin-left:12%}
