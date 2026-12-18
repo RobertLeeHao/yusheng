@@ -39,6 +39,19 @@
 #reader .rd-prose {font:400 1em/2.04 var(--rd-type);line-break:strict;overflow-wrap:anywhere}
 #reader .rd-prose p {margin:0;text-align:justify;text-indent:2em}
 #reader .rd-prose p+p {margin-top:.51em}
+#reader button.rd-name {display:inline;position:relative;min-height:0;font:inherit;text-indent:0;white-space:nowrap;
+  color:var(--rd-red);text-decoration:underline dotted;text-underline-offset:.23em}
+#reader button.rd-name:before {content:"";position:absolute;inset:-.35em -.12em}
+#reader .rd-mark {display:inline-block;width:1px;height:1em;vertical-align:middle}
+#reader button.rd-echo {display:flex;margin:6px auto;gap:6px;color:var(--rd-red);font:18px var(--serif);text-indent:0}
+#reader .rd-choices button {width:100%;min-height:54px;justify-content:space-between;
+  border-top:1px solid var(--rd-line);font:17px var(--serif)}
+#reader .rd-choices button:first-child {color:var(--rd-red)}
+#reader .rd-nav {justify-content:space-between}
+#reader .rd-voice {color:var(--rd-soft);font:15px var(--serif)}
+#reader .rd-head [data-do=return] {font:16px var(--serif)}
+#reader .rd-voice+.rd-action {margin-left:0}
+@media(max-width:350px){#reader .rd-voice {display:none}}
 #reader .rd-prose p+.rd-when {margin:2.8em 0 1.8em}
 #reader .rd-nav {display:flex;align-items:center;gap:18px;padding:7px max(5%,calc(50% - 340px));
   border-top:1px solid var(--rd-line)}
@@ -56,6 +69,15 @@
 #reader .rd-title {position:sticky;z-index:1;top:0;padding:17px 0 12px;display:flex;justify-content:space-between;align-items:center;background:var(--rd-pop)}
 #reader .rd-title h2 {font:normal 29px var(--brush);margin:0}
 #reader .rd-title .rd-tool {margin-right:-10px}
+#reader .rd-desk {display:flex;align-items:center;justify-content:center;gap:10px}
+#reader .rd-blank {height:min(41dvh,210px,50vw);aspect-ratio:5/7;background:var(--stock);
+  border:1px solid #baa775;outline:1px solid #baa775;outline-offset:-6px;border-radius:5px}
+#reader .rd-lamp img {display:block;height:min(40dvh,180px,37vw)}
+#reader .rd-sheet.rd-lit {--rd-pop:#10302d;--rd-ink:#acffd7;--rd-red:#acffd7;--rd-soft:#acffd7;
+  --rd-line:#96f4be55;text-shadow:0 0 10px #61fdad73}
+#reader .rd-sheet:has(.rd-lamp) {background:#142322;color:#f0dfb6;--rd-soft:#d7ccb7}
+#reader .rd-sheet:has(.rd-lamp) .rd-title {background:transparent}
+#reader .rd-sheet:has(.rd-lamp) h2 {font:18px var(--serif)}
 #reader .rd-settings>div {display:flex;gap:4px;align-items:center;border-top:1px solid var(--rd-line);padding:10px 0}
 #reader .rd-settings span {margin-right:auto;color:var(--rd-soft)}
 #reader .rd-settings button[aria-pressed] {width:76px; min-height:40px}

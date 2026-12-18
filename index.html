@@ -16,7 +16,7 @@
     @media(prefers-reduced-motion:reduce){#curtain i:after{animation:none}}
   </style>
   <link rel="preload" href="names.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="story.js?v=20261217b" as="script">
+  <link rel="preload" href="story.js?v=20261218f" as="script">
 </head>
 <body>
   <div id="curtain" role="status"><b>再见<em>，</em>余笙</b><i></i><button type="button" hidden>重新加载</button></div>
@@ -39,8 +39,8 @@
     })();
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
-  <link rel="stylesheet" href="home.css?v=20261217b">
-  <link rel="stylesheet" href="reader.css?v=20261217b">
+  <link rel="stylesheet" href="home.css?v=20261218f">
+  <link rel="stylesheet" href="reader.css?v=20261218f">
   <main id="home">
     <div class="sky">
       <img class="panes" src="景/window.webp" fetchpriority="high" width="5120" height="776"
@@ -51,16 +51,22 @@
     </div>
     <button id="about" type="button" aria-label="作品说明" aria-haspopup="dialog" aria-controls="note" title="作品说明"><span>作品说明</span></button>
     <button id="sound" type="button" aria-label="环境声"></button>
+    <button type="button" id="resume" hidden></button>
+    <button type="button" id="lamp-switch" aria-label="台灯" title="关灯" aria-pressed="true"></button>
     <section class="night" aria-labelledby="title">
       <div class="opening">
-        <div class="date">序章<i></i>江澜市 · 澜庭北楼<i></i><span>十月十五日　凌晨两点四十</span><time datetime="2026-10-15T02:40">10 月 15 日　02:40</time></div>
+        <div class="date">序章<i></i>江澜市 · 梧桐路<i></i><span>十月十五日　凌晨三点</span><time datetime="2026-10-15T03:00">10 月 15 日　03:00</time></div>
         <h1 id="title">再见<span>，</span>余笙</h1>
-        <p>工人韦长根从三十一楼的脚手架上摔了下来。<br>他手里还攥着半张图纸。<br>楼上，有人回到办公室，删了一段门禁记录。</p>
+        <p>今天是我进澜庭的第七年。<br>凌晨，值夜班的小郭给我发了条语音。<br>十一秒。我听了三遍。</p>
       </div>
       <div id="preview" class="inspection" aria-live="polite" hidden></div>
     </section>
-    <section class="cast" aria-labelledby="question">
-      <h2 id="question">这一夜，先跟谁走？</h2>
+    <section class="prologue">
+      <blockquote>第三遍才听出来，喊着要把门关上的，<br>像是刚把我踢出工作群的那个人。</blockquote>
+      <button type="button" id="begin">跟余笙走</button>
+    </section>
+    <section class="cast" aria-labelledby="question" hidden>
+      <h2 id="question">这一回，跟谁走？</h2>
       <div class="table">
         <div id="fan"></div>
       </div>
@@ -68,6 +74,15 @@
     <noscript>请开启 JavaScript 后阅读。</noscript>
   </main>
   <main id="reader" hidden></main>
+  <dialog id="inn" aria-labelledby="inn-name">
+    <button type="button" id="leave" aria-label="离开旅馆" title="离开旅馆">×</button>
+    <h2 id="inn-name">陆海旅馆</h2>
+    <button type="button" id="six" aria-label="柜台上的方块六" title="柜台上的方块六">
+      <b>6<br>♦</b><i>♦　♦<br>♦　♦<br>♦　♦</i><b>6<br>♦</b>
+    </button>
+    <p aria-live="polite"></p>
+    <button type="button" id="enter" hidden>跟浅眼睛走</button>
+  </dialog>
   <dialog id="note" aria-labelledby="note-title">
     <div class="note-page">
       <button type="button" id="note-close" aria-label="关闭作品说明" title="关闭" autofocus></button>
@@ -78,7 +93,11 @@
       <h3>阅读提醒</h3>
       <p>部分章节涉及自伤、疾病与死亡，请酌情阅读。</p>
       <h3>本地记录</h3>
-      <p>本页只在当前浏览器保存已解锁的人数，不记录阅读足迹。清除网站数据或更换设备后，解锁记录可能丢失。</p>
+      <p>本页只在当前浏览器保存一枚自动更新的书签、已经相识的人和几处相遇，不保存切换历史。清除网站数据或更换设备后，记录可能丢失。</p>
+      <h3>窗外</h3>
+      <p>默认是江澜的天气。选择附近天气时，浏览器会请求定位，仅将取到小数点后一位的经纬度发给 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> 查询天气。本页不保存位置。天气数据按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> 授权，转为画面与环境声。</p>
+      <button id="local-weather" type="button" aria-pressed="false" title="切换附近天气">附近天气</button>
+      <span id="weather-state" role="status"></span>
       <h3>合作联系</h3>
       <div class="contact">
         <a id="email" href="mailto:lihao245348419@126.com">lihao245348419@126.com</a>
@@ -87,12 +106,12 @@
       <div id="copied" role="status"></div>
     </div>
   </dialog>
-  <script src="story.js?v=20261217b"></script>
-  <script src="sound.js?v=20261217b"></script>
-  <script src="icons.js?v=20261217b"></script>
-  <script src="reader.js?v=20261217b"></script>
-  <script src="weather.js?v=20261217b"></script>
-  <script src="home.js?v=20261217b" onerror="window.deskFailed()"></script>
-  <script async src="deck.js?v=20261217b"></script>
+  <script src="story.js?v=20261218f"></script>
+  <script src="sound.js?v=20261218f"></script>
+  <script src="icons.js?v=20261218f"></script>
+  <script src="reader.js?v=20261218f"></script>
+  <script src="desk.js?v=20261218f"></script>
+  <script src="weather.js?v=20261218f"></script>
+  <script src="home.js?v=20261218f" onerror="window.deskFailed()"></script>
 </body>
 </html>
