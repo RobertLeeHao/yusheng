@@ -96,15 +96,22 @@
   }
   const bookmarkKey='yusheng.reader.bookmark';
   const historyKey='yusheng.reader.progress.';
+  // 没有版号的书签来自第一版。每张表只记录相邻两版中移动的段落。
+  const migrations=[window.STORY.previous];
+  if (window.STORY.previous2) migrations.push(window.STORY.previous2);
+  const edition=migrations.length+1;
   const progress=new Map();
   let last, saveTimer;
   function resolveSpot(last) {
     if (!opened.has(last?.id) || !Number.isInteger(last.index)) return;
     if (!/^s\d+p\d+$/.test(last.node) || !Number.isFinite(last.rel)) return;
     const [,s,oldLine]=last.node.match(/^s(\d+)p(\d+)$/).map(Number);
-    const j=last.edition ? oldLine : (window.STORY.previous?.[last.id]?.[s]?.[oldLine] ?? oldLine);
+    const from=last.edition ?? 1;
+    if (!Number.isInteger(from) || from<1 || from>edition) return;
+    let j=oldLine;
+    for (let v=from; v<edition; v++) j=migrations[v-1]?.[last.id]?.[s]?.[j] ?? j;
     last.node='s'+s+'p'+j;
-    last.edition=2;
+    last.edition=edition;
     last.index=people[last.id].pages.findIndex(p=>p.parts.some(([i,a,b])=>s===i && j>=a && j<b));
     if (last.index<0) return;
     return {...last,name:people[last.id].name,chapter:chapterLabel(people[last.id].pages[last.index].chapter)};
@@ -169,7 +176,7 @@
       else hi=m;
     }
     const row=rows[lo], box=row.getBoundingClientRect();
-    last={id,index,edition:2,node:row.id,rel:Math.min(0,(box.top-top)/box.height),
+    last={id,index,edition,node:row.id,rel:Math.min(0,(box.top-top)/box.height),
       first:scroller.scrollTop<=1, end:scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-1};
     saveProgress(last);
     try { localStorage.setItem(bookmarkKey,JSON.stringify(last)); } catch {}

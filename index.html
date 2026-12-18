@@ -17,7 +17,7 @@
     @media(prefers-reduced-motion:reduce){#curtain i:after{animation:none}}
   </style>
   <link rel="preload" href="names.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="story.js?v=20261218j" as="script">
+  <link rel="preload" href="story.js?v=tilt4" as="script">
 </head>
 <body>
   <div id="curtain" role="status"><b>再见<em>，</em>余笙</b><i></i><button type="button" hidden>重新加载</button></div>
@@ -40,7 +40,7 @@
     })();
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
-  <link rel="stylesheet" href="home.css?v=desk3d2">
+  <link rel="stylesheet" href="home.css?v=tilt4">
   <link rel="stylesheet" href="reader.css?v=bar1">
   <link rel="stylesheet" href="voices.css?v=20261218h">
   <link rel="stylesheet" href="monitor.css?v=20261218h">
@@ -123,6 +123,10 @@
       <p>默认是江澜的天气。选择附近天气时，浏览器会请求定位，仅将取到小数点后一位的经纬度发给 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> 查询天气。本页不保存位置。天气数据按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> 授权，转为画面与环境声。</p>
       <button id="local-weather" type="button" aria-pressed="false" title="切换附近天气">跟随附近天气</button>
       <span id="weather-state" role="status"></span>
+      <div id="motion-setting" hidden>
+        <button id="desk-tilt" type="button" aria-pressed="false" title="切换桌面视差">跟随手机倾斜</button>
+        <span id="tilt-state" role="status"></span>
+      </div>
       </section>
       <section class="note-contact">
       <h3>合作联系</h3>
@@ -156,14 +160,14 @@
       <button type="button" id="tip-retry" hidden>重新加载收款码</button>
     </div>
   </dialog>
-  <script src="story.js?v=20261218j"></script>
+  <script src="story.js?v=tilt4"></script>
   <script src="sound.js?v=20261218j"></script>
   <script src="icons.js?v=moon1"></script>
   <script src="monitor.js?v=20261218h"></script>
   <script src="contract.js?v=20261218h"></script>
-  <script src="reader.js?v=moon1"></script>
-  <script src="desk.js?v=desk3d1"></script>
+  <script src="reader.js?v=tilt4"></script>
+  <script src="desk.js?v=tilt4"></script>
   <script src="weather.js?v=moon2"></script>
-  <script src="home.js?v=desk3d1" onerror="window.deskFailed()"></script>
+  <script src="home.js?v=tilt4" onerror="window.deskFailed()"></script>
 </body>
 </html>
