@@ -283,6 +283,10 @@ button:disabled {cursor:default}
 .card-actions .contents {display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;min-height:44px;
   color:#ffe8bd;border:1px solid #cbb484;border-radius:2px;background:#13211eeb;font:16px var(--serif)}
 .card-actions .contents:hover {background:#2b4640}
+@media(max-width:420px) {
+  #preview .card-actions {gap:8px}
+  #preview .card-actions button {gap:6px;padding:0 10px;font-size:15px;min-height:44px}
+}
 .cast {position:relative;height:51%;isolation:isolate}
 #inn {text-align:center;color:#ffe4b2;background:#102221;width:min(420px,92%);
   border:1px solid #766444;padding:28px 15px 20px;max-height:92dvh}
@@ -484,7 +488,7 @@ button:disabled {cursor:default}
   .sky {--anchor:72.7%}
   #home {height:max(100dvh,290px);--w:clamp(62px,20svh,117px)}
   .night {height:48%;align-items:center;padding:0}
-  .opening {margin-left:max(10%,calc(env(safe-area-inset-left) + 48px));padding-bottom:1%}
+  .opening {margin-left:max(16%,calc(env(safe-area-inset-left) + 48px));padding-bottom:1%}
   .opening h1 {font-size:42px;margin:3px 0 4px}
   .opening p {font-size:12px;line-height:1.46}
   .date {font-size:11px;gap:4px}
