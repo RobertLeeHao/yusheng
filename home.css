@@ -20,7 +20,7 @@ button:focus-visible {outline:2px solid var(--red); outline-offset:3px}
 button:disabled {cursor:default}
 [hidden] {display:none!important}
 ::selection {color:white; background:#973c2d}
-#home {position:relative;isolation:isolate;overflow:hidden;
+#home {position:relative;isolation:isolate;overflow:hidden;overflow:clip;overflow-anchor:none;
   height:max(100dvh,570px);--w:min(14vw,19svh,270px)}
 .sky {position:absolute;inset:0;z-index:-1;--sill:48.5%;--anchor:clamp(72.7%,calc(50% + 58svh),93%);background:#101e1b}
 .sky img {position:absolute;display:block;width:auto;max-width:none}
@@ -199,7 +199,7 @@ button:disabled {cursor:default}
   #email {font-size:15px}
 }
 .night {height:49%;position:relative;display:flex;align-items:center;padding-top:max(52px,calc(44px + env(safe-area-inset-top)))}
-.opening {margin-left:13%;text-shadow:0 2px 7px #061416aa}
+.opening {margin-left:13%;padding-bottom:clamp(0px,calc(100dvh - 656px),54px);text-shadow:0 2px 7px #061416aa}
 .date {display:flex;align-items:center;gap:8px;font:15px/1.5 var(--serif);color:#d6bf86;white-space:nowrap}
 .date time {display:none}
 .date i {width:17px;height:1px;background:#ab925e;margin:0 4px}
@@ -415,7 +415,7 @@ button:disabled {cursor:default}
   .turn {width:216px}
 }
 @media(max-aspect-ratio:1/1) and (max-height:800px) {
-  .opening {position:absolute;top:max(calc(env(safe-area-inset-top) + 46px),calc(24dvh - 104px))}
+  .opening {position:absolute;top:max(calc(env(safe-area-inset-top) + 52px),calc(24dvh - 104px))}
   #preview {gap:8px}
   #preview .turn {width:213px;aspect-ratio:1/1.16}
   #preview .bio {padding:14px 20px}
