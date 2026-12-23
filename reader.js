@@ -122,7 +122,87 @@
   // 没有版号的书签来自第一版。每张表只记录相邻两版中移动的段落。
   const migrations=[window.STORY.previous];
   if (window.STORY.previous2) migrations.push(window.STORY.previous2);
+  if (window.STORY.previous3) migrations.push(window.STORY.previous3);
   const edition=migrations.length+1;
+  const pathKey='yusheng.reader.paths.1';
+  function stored(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  }
+  function initialPath() {
+    const saved=stored(pathKey);
+    if (saved?.room==='island') return {room:'island'};
+    if (saved?.room==='north') return {room:'north',shop:['apart','joined'].includes(saved.shop)?saved.shop:null};
+    // Older editions only had the journey north. A last chapter alone doesn't
+    // prove the reader reached its ending, so check the actual saved scene.
+    const legacy={};
+    for (const b of [stored(bookmarkKey),...Object.keys(people).map(p=>stored(historyKey+p)?.spot)]) {
+      if (!b || (b.edition??1)>=4) continue;
+      const match=/^s(\d+)p(\d+)$/.exec(b.node);
+      if(!match) continue;
+      const [,s,j]=match.map(Number);
+      if (s>=({yusheng:34,xiaqiao:29,houjianping:18,laojiang:20,qianyan:26,linyisheng:22,lin_day:16})[b.id]) legacy.room='north';
+      if ((b.id==='xiaqiao' && s>=33) || (b.id===doctor && s>=23) ||
+          (b.id==='qianyan' && s===28 && j>=5)) legacy.shop='joined';
+    }
+    if (seen.has('cup')) legacy.room='north';
+    if (legacy.room) try { localStorage.setItem(pathKey,JSON.stringify(legacy)); } catch {}
+    return legacy;
+  }
+  const path=initialPath();
+  function useEnding(key) {
+    for(const [pid,patch] of Object.entries(window.STORY.paths?.[key]||{})){
+      const p=people[pid];
+      for(const [i,scene] of Object.entries(patch.changes)) p.scenes[i]={...p.scenes[i],...scene};
+      p.scenes.length=patch.end;
+      p.pages=patch.pages;
+      if (key==='island' && pid==='xiaqiao') {
+        const cup=doors[pid].find(d=>d.clue==='cup');
+        cup.page=p.pages.findIndex(pg=>pg.parts.some(([s,a,b])=>s===cup.scene&&a<=cup.line&&b>cup.line));
+        cup.landing=window.STORY.paths.island.qianyan.pages.findIndex(pg=>pg.parts.some(([s,a])=>s===26&&a===2));
+      }
+    }
+  }
+  useEnding(path.room);
+  useEnding(path.shop);
+  const openGate=pg=>pg && !path[pg.choice||pg.requires] ? pg.choice||pg.requires : null;
+  const pair=gate=>gate==='room'?['yusheng','xiaqiao']:['xiaqiao',id===doctor?doctor:day];
+  function gateway(pid,gate) {
+    return people[pid].pages.findIndex(p=>p.choice===gate);
+  }
+  function choosePanel(page) {
+    const gate=openGate(page);
+    if (!gate || !page.choice) return '';
+    const ids=pair(gate), other=ids.find(pid=>pid!==id);
+    return `<section class="rd-crossing" aria-label="此刻跟随谁" tabindex="-1">
+      <div class="rd-cross-title">此刻，谁先开口？</div>
+      <div class="rd-cross-note">你跟随的人会说出心里话。这一刻只能选一次。</div>
+      <div class="rd-cross-choices">${ids.map(pid=>`<button type="button" data-do="commit" data-pid="${pid}">跟随${people[pid].name}${icon('arrow-right',16)}</button>`).join('')}</div>
+      <button type="button" class="rd-cross-look" data-do="peek" data-pid="${other}">${icon('arrow-left',15)}先从${people[other].name}这边看</button>
+    </section>`;
+  }
+  function crossing(action,el) {
+    const current=people[id].pages[index], gate=openGate(current);
+    if (!gate) return;
+    const pid=current.requires?pair(gate)[0]:el?.dataset.pid;
+    if(!pair(gate).includes(pid)) return;
+    const at=gateway(pid,gate);
+    if(at<0) return;
+    if(current.requires) trail.push({id,index,end:true});
+    if(current.choice && action==='commit'){
+      const picked=gate==='room' ? (pid==='yusheng'?'north':'island') : (pid==='xiaqiao'?'apart':'joined');
+      const latest=stored(pathKey);
+      if(latest?.[gate] || latest?.room && latest.room!==path.room) return location.reload();
+      path[gate]=picked;
+      try { localStorage.setItem(pathKey,JSON.stringify(path)); } catch {}
+      useEnding(picked);
+    }
+    opened.add(cardId(pid));
+    save();
+    window.beforeReading(pid,()=>render(pid,at+(current.choice && action==='commit'?1:0)));
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key===pathKey && e.newValue) { resetting=true; location.reload(); }
+  });
   const progress=new Map();
   let last, saveTimer;
   function resolveSpot(last) {
@@ -418,6 +498,9 @@
     const person=people[id], pageData=person.pages[n], next=person.pages[n+1];
     const chapter=person.chapters[pageData.chapter], first=person.pages[n-1]?.chapter!==pageData.chapter;
     const atEnd=!next, prev=trail.at(-1);
+    const gate=openGate(pageData);
+    const nextText=gate ? (pageData.choice?'此刻跟随谁':gate==='room'?'去三号房':'去便利店')
+      : atEnd ? prev?'回到'+people[prev.id].name:'合上书' : next.chapter===pageData.chapter?'下一页':'下一章';
     const support=document.querySelector('.desk-bar .author-tip:not([hidden])');
     const chapterPages=person.pages.filter(p=>p.chapter===pageData.chapter);
     const pageNumber=chapterPages.indexOf(pageData)+1;
@@ -437,6 +520,7 @@
       <div class="rd-scroll" tabindex="-1"><article class="rd-page">
         ${pageHeading(person,pageData,first,pageNumber,date)}
         <div class="rd-prose">${prose}</div>
+        ${choosePanel(pageData)}
         <button data-do="home" type="button" class="rd-hint" hidden></button>
         ${atEnd ? '<div class="rd-final">终</div>' : ''}
       </article></div>
@@ -451,7 +535,7 @@
           </div>
         </div>
         <span class="rd-voice" aria-label="本章第 ${pageNumber} 页，共 ${chapterPages.length} 页">${pageNumber} / ${chapterPages.length}</span>
-        <button class="rd-action" data-do="${atEnd ? prev?'return':'finish' : 'next'}">${atEnd ? prev?'回到'+people[prev.id].name:'合上书' : next.chapter===pageData.chapter?'下一页':'下一章'}${icon('arrow-right',17)}</button>
+        <button class="rd-action" data-do="${atEnd ? prev?'return':'finish' : 'next'}">${nextText}${icon('arrow-right',17)}</button>
       </div>
     </div>`;
     root().scrollTop=0;
@@ -665,6 +749,7 @@
     const owner=id, n=index;
     window.narrator.start(()=>{
       if (owner!==id || n!==index || root().hidden || !people[id].pages[n+1])return;
+      if(openGate(people[id].pages[n])) return;
       render(id,n+1);
       listen(true);
     },row=>{
@@ -696,7 +781,16 @@
       render(back.id,back.index,back);
     }
     if (action==='prev' && index) render(id,index-1);
-    if (action==='next' && people[id].pages[index+1]) render(id,index+1);
+    if (action==='peek' || action==='commit') return crossing(action,el);
+    if (action==='next' && people[id].pages[index+1]) {
+      const current=people[id].pages[index];
+      if(!openGate(current)) return render(id,index+1);
+      window.narrator?.stop();
+      if(current.requires) return crossing('peek');
+      const panel=root().querySelector('.rd-crossing');
+      panel.focus({preventScroll:true});
+      panel.scrollIntoView({block:'center'});
+    }
     if (action==='finish') home();
   }
   document.addEventListener('click', e=>{

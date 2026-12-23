@@ -17,7 +17,7 @@
     @media(prefers-reduced-motion:reduce){#curtain i:after{animation:none}}
   </style>
   <link rel="preload" href="names.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="story.js?v=voices15" as="script">
+  <link rel="preload" href="story.js?v=paths17" as="script">
   <link rel="preload" href="deck.js?v=deal14" as="script">
 </head>
 <body>
@@ -45,7 +45,7 @@
   </script>
   <noscript><style>#curtain{display:none}</style></noscript>
   <link rel="stylesheet" href="home.css?v=deal14">
-  <link rel="stylesheet" href="reader.css?v=listen16">
+  <link rel="stylesheet" href="reader.css?v=paths17">
   <link rel="stylesheet" href="voices.css?v=deal14">
   <link rel="stylesheet" href="monitor.css?v=pull13">
   <link rel="stylesheet" href="contract.css?v=pull13">
@@ -132,7 +132,7 @@
       <h3>阅读提醒</h3>
       <p>部分章节涉及自伤、疾病与死亡，请酌情阅读。</p>
       <h3>本地记录</h3>
-      <p>书签、各人物读到的位置、已读章节、解锁进度和阅读设置只保存在当前浏览器里。清除网站数据或更换设备后，记录可能丢失。</p>
+      <p>书签、各人物读到的位置、已读章节、故事选择、解锁进度和阅读设置只保存在当前浏览器里。清除网站数据或更换设备后，记录可能丢失。</p>
       <button id="reset-open" type="button" aria-haspopup="dialog">重置阅读记录</button>
       <div id="motion-setting" hidden>
         <button id="desk-tilt" type="button" aria-pressed="false" title="切换桌面视差">跟随手机倾斜</button>
@@ -151,7 +151,7 @@
   </dialog>
   <dialog id="reset-confirm" class="desk-sheet" aria-labelledby="reset-title" autofocus>
     <h2 id="reset-title">回到最初？</h2>
-    <p>这会清除本浏览器中《再见，余笙》的所有阅读记录、解锁进度和设置。十张牌都会重新锁上，清除后无法恢复。</p>
+    <p>这会清除本浏览器中《再见，余笙》的所有阅读记录、故事选择、解锁进度和设置。十张牌都会重新锁上，清除后无法恢复。</p>
     <p id="reset-error" role="alert" hidden>浏览器未允许清除记录。</p>
     <footer><button type="button" id="reset-cancel">取消</button><button type="button" id="reset-accept">确认重置</button></footer>
   </dialog>
@@ -171,13 +171,14 @@
       <button type="button" id="tip-retry" hidden>重新加载收款码</button>
     </div>
   </dialog>
-  <script src="story.js?v=voices15"></script>
+  <script src="story.js?v=paths17"></script>
   <script src="sound.js?v=20261218j"></script>
   <script src="icons.js?v=voices15"></script>
   <script src="monitor.js?v=pull13"></script>
   <script src="contract.js?v=pull13"></script>
-  <script src="narrator.js?v=listen16"></script>
-  <script src="reader.js?v=listen16"></script>
+  <script src="audio/tracks.js?v=paths17"></script>
+  <script src="narrator.js?v=paths17"></script>
+  <script src="reader.js?v=paths17"></script>
   <script src="desk.js?v=tilt4"></script>
   <script src="weather.js?v=deal14"></script>
   <script src="home.js?v=deal14" onerror="window.deskFailed()"></script>

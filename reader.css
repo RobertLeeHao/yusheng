@@ -6,6 +6,21 @@
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background:var(--rd-bg); color:var(--rd-ink); font:15px/1.5 var(--sans); letter-spacing:0;
 }
+#reader .rd-crossing {
+  margin:48px auto 24px; padding:26px 0 0; max-width:27rem;
+  border-top:1px solid var(--rd-line); color:var(--rd-ink);
+  text-align:center; letter-spacing:0; outline:none;
+}
+#reader .rd-cross-title {font:600 21px/1.6 var(--serif)}
+#reader .rd-cross-note {margin:8px auto 21px; color:var(--rd-soft); font:14px/1.8 var(--sans); text-wrap:balance}
+#reader .rd-cross-choices {display:grid; grid-template-columns:1fr 1fr; gap:12px}
+#reader .rd-cross-choices button {
+  min-height:52px; border:1px solid var(--rd-line); border-radius:4px;
+  font:600 16px/1.5 var(--serif); letter-spacing:0; background:var(--rd-paper);
+}
+#reader .rd-cross-choices button:is(:hover,:focus-visible) {border-color:currentColor;color:var(--rd-red)}
+#reader .rd-cross-look {margin-top:10px; color:var(--rd-soft); font:14px/1.5 var(--sans);letter-spacing:0}
+@media(max-width:355px){#reader .rd-cross-choices{grid-template-columns:1fr;gap:8px}}
 #reader[data-paper=day] {
   color-scheme:light;
   --rd-bg:#f5f1e6; --rd-ink:#222f30; --rd-soft:#486666; --rd-red:#9a3420;
