@@ -125,6 +125,7 @@
   if (window.STORY.previous3) migrations.push(window.STORY.previous3);
   if (window.STORY.previous4) migrations.push(window.STORY.previous4);
   if (window.STORY.previous5) migrations.push(window.STORY.previous5);
+  if (window.STORY.previous6) migrations.push(window.STORY.previous6);
   const edition=migrations.length+1;
   const pathKey='yusheng.reader.paths.1';
   function stored(key) {
