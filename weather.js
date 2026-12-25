@@ -358,7 +358,10 @@
     const page=person?.pages[last.index];
     const candidate=Number(page?.slot?.slice(1));
     slot=forecast[candidate]?candidate:0;
-    redMoon=slot===3;
+    const lastNight=slot===15 && ['xiaqiao','linyisheng','lin_day','qianyan'].includes(last?.id)
+      && /便利店|车里/.test(page.place) && !page.parts.some(([i,a,b])=>
+        person.scenes[i].text.split('\n').slice(a,b).some(line=>line.startsWith('天亮')));
+    redMoon=slot===3 || lastNight;
     if (redMoon && !moonPhoto) {
       // CC0, Cezar Popescu: https://commons.wikimedia.org/wiki/File:Blue_moon_of_31.08.2012.jpg
       moonPhoto=new Image();

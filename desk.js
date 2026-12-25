@@ -41,24 +41,24 @@
       ['贴着红喜字的那部旧手机','phone'],
       ['我收了盘','usb','phone'],
       ['她收走中间那只','phone'],
-      ['她去冲杯子','cup','phone'],
+      ['等她收了杯子去洗','cup','phone'],
       ['那只杯子不见了','ring'],
       ['一册蓝布面的旧账本','ring','book'],
       ['我把信纸抚平了','envelope'],
-      ['我翻出那张交接联','slip'],
+      ['我从病历本里抽出那张交接联','slip'],
       ['她把两条鱼搁在床单上','jade','otherJade'],
       ['那两条鱼放在床上，我没拿','slip','plainPhone']
     ],
     xiaqiao:[
       ['', 'plainPhone'],
-      ['再订一张月底去岛上的船票','plainPhone','ticket'],
+      ['又订了一张三十一号去鹤洲的船票','plainPhone','ticket'],
       ['在兜里捏着钥匙','plainKey','ticket'],
       ['她把钥匙从门缝里递了回去','ticket'],
       ['两条鱼合严了','jade','otherJade'],
       ['她摸出枕头底下那副眼镜','glasses','ticket'],
       ['她退了月底的船票','glasses'],
       ['一张新身份证，一张船票','glasses','ticket'],
-      ['她去厨房冲杯子','cup','ticket'],
+      ['夏乔去厨房冲杯子','cup','ticket'],
       ['杯子砸在桌沿上','ticket'],
       ['她把两条鱼都推了过去','jade','otherJade'],
       ['林阿姨左手接过去','jade']
@@ -67,14 +67,14 @@
       ['', 'pen'],
       ['拣出那只新盘','pen','usb'],
       ['小心搁进包里','pen'],
-      ['水沿着杯壁往外渗','cup','ring'],
+      ['纸杯底上已经洇出一圈湿的','cup','ring'],
       ['换个杯子行吗','ring'],
       ['他把女儿的画摊在旁边','pen']
     ],
     shenrong:[
       ['', 'book'],
       ['沈荣把眼镜摘下来','book','glasses'],
-      ['拿支笔在人家那张表上找','pen','glasses']
+      ['沈荣把笔往下一行一行地挪','pen','glasses']
     ],
     zhaoguoqiang:[
       ['', 'cup'],
@@ -95,7 +95,7 @@
       ['把钥匙塞给了他','plainPhone','plainKey'],
       ['钥匙搁你这儿。人到了，你给','plainPhone'],
       ['白生生的新钥匙','plainPhone','plainKey'],
-      ['姑娘给他换了支笔','pen','slip'],
+      ['姑娘递过来一支能写的','pen','slip'],
       ['把笔还给她','slip']
     ],
     linyisheng:[
@@ -103,7 +103,7 @@
       ['她找着笔','glasses','pen'],
       ['手里一串钥匙碰在门上','glasses','plainKey'],
       ['她把钥匙挂回门边','glasses','pen'],
-      ['把纸袋放回桌上','glasses','envelope'],
+      ['林医生看见电脑旁边那个纸袋','glasses','envelope'],
       ['去隔壁要绕过一个护士站','glasses','pen'],
       ['半块玉搁在掌心','glasses','otherJade'],
       ['摸到一截安全带']
@@ -127,12 +127,12 @@
       ['他动手把那块小表拆了','watch','glasses'],
       ['表带请人家自己试过再剪','watch'],
       ['钥匙就从那只沾灰的手里递过来','watch','plainKey'],
-      ['海堤远处有个姑娘','watch']
+      ['走到海堤这一头，他站住了','watch']
     ]
   };
   const timelines=new WeakMap();
   function arrangement(person,page,last){
-    if(!timelines.has(person)){
+    if(!timelines.has(person.pages)){
       const timeline=[];
       for(const [anchor,...items] of cues[person.id]){
         const s=person.scenes.findIndex(scene=>scene.text.includes(anchor));
@@ -141,7 +141,7 @@
         const line=text.slice(0,text.indexOf(anchor)).split('\n').length-1;
         timeline.push({s,line,items});
       }
-      timelines.set(person,timeline);
+      timelines.set(person.pages,timeline);
     }
     let [,s,l]=/^s(\d+)p(\d+)$/.exec(last.node).map(Number);
     if(last.end){
@@ -149,7 +149,7 @@
       s=scene;l=end-1;
     }
     let visible=[];
-    for(const cue of timelines.get(person)){
+    for(const cue of timelines.get(person.pages)){
       if(cue.s>s || (cue.s===s && cue.line>l))break;
       visible=cue.items;
     }

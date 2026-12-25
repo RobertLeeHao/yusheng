@@ -123,6 +123,8 @@
   const migrations=[window.STORY.previous];
   if (window.STORY.previous2) migrations.push(window.STORY.previous2);
   if (window.STORY.previous3) migrations.push(window.STORY.previous3);
+  if (window.STORY.previous4) migrations.push(window.STORY.previous4);
+  if (window.STORY.previous5) migrations.push(window.STORY.previous5);
   const edition=migrations.length+1;
   const pathKey='yusheng.reader.paths.1';
   function stored(key) {
@@ -157,8 +159,9 @@
       p.pages=patch.pages;
       if (key==='island' && pid==='xiaqiao') {
         const cup=doors[pid].find(d=>d.clue==='cup');
+        cup.line=patch.cupLine;
         cup.page=p.pages.findIndex(pg=>pg.parts.some(([s,a,b])=>s===cup.scene&&a<=cup.line&&b>cup.line));
-        cup.landing=window.STORY.paths.island.qianyan.pages.findIndex(pg=>pg.parts.some(([s,a])=>s===26&&a===2));
+        cup.landing=patch.cupLanding;
       }
     }
   }
@@ -208,11 +211,18 @@
   function resolveSpot(last) {
     if (!accessible(last?.id) || !Number.isInteger(last.index)) return;
     if (!/^s\d+p\d+$/.test(last.node) || !Number.isFinite(last.rel)) return;
-    const [,s,oldLine]=last.node.match(/^s(\d+)p(\d+)$/).map(Number);
+    let [,s,j]=last.node.match(/^s(\d+)p(\d+)$/).map(Number);
     const from=last.edition ?? 1;
     if (!Number.isInteger(from) || from<1 || from>edition) return;
-    let j=oldLine;
-    for (let v=from; v<edition; v++) j=migrations[v-1]?.[last.id]?.[s]?.[j] ?? j;
+    const route=path.room==='island'?'island':path.shop;
+    for (let v=from; v<edition; v++) {
+      const map=migrations[v-1];
+      const lines=map?.[route]?.[last.id]?.[s] ?? map?.[last.id]?.[s];
+      const next=lines?.[j] ?? j;
+      if (Array.isArray(next)) [s,j]=next;
+      else j=next;
+    }
+
     last.node='s'+s+'p'+j;
     last.edition=edition;
     last.index=people[last.id].pages.findIndex(p=>p.parts.some(([i,a,b])=>s===i && j>=a && j<b));
